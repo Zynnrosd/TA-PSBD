@@ -56,5 +56,5 @@ Proyek ini menggunakan arsitektur pemisahan antara antarmuka pengguna (*Frontend
 1. **Clone repository ini**
    
 ```bash
-   git clone [https://github.com/username-kamu/concerthub.git](https://github.com/username-kamu/concerthub.git)
+   git clone https://github.com/Zynnrosd/TA-PSBD.git]
    cd concerthub
