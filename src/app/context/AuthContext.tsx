@@ -61,8 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, pass: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
     if (error) return { success: false, message: error.message };
+    
+    // Fetch profile immediately after successful login
+    if (data.session?.user) {
+      await fetchProfile(data.session.user.id);
+    }
+    
     return { success: true };
   };
 
