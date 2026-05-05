@@ -1,7 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import { Navbar } from "./components/Navbar";
 import { AdminSidebar } from "./components/AdminSidebar";
-import { Footer } from "./components/Footer";
 import { LandingPage } from "./pages/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -13,6 +12,7 @@ import { TicketDetailPage } from "./pages/TicketDetailPage";
 import { AdminDashboard } from "./pages/AdminDashboard";
 import { AdminConcertsPage } from "./pages/AdminConcertsPage";
 import { AdminTransactionsPage } from "./pages/AdminTransactionsPage";
+import { AdminUsersPage } from "./pages/AdminUsersPage";
 import { FavoritesPage } from "./pages/FavoritesPage";
 import { CartPage } from "./pages/CartPage";
 import { PaymentConfirmPage } from "./pages/PaymentConfirmPage";
@@ -41,7 +41,6 @@ function UserLayout() {
       <main className="flex-1 pt-20">
         <Outlet />
       </main>
-      <Footer />
     </div>
   );
 }
@@ -58,7 +57,7 @@ function AdminLayout() {
   }
 
   if (!currentUser) return <Navigate to="/login" replace />;
-  if (currentUser.role !== "admin") return <Navigate to="/dashboard" replace />;
+  if (currentUser.role !== "admin") return <Navigate to="/explore" replace />;
 
   return (
     <div className="min-h-screen bg-slate-50 flex font-sans">
@@ -91,7 +90,7 @@ export const router = createBrowserRouter([
     // Layout untuk User Biasa
     element: <UserLayout />,
     children: [
-      { path: "dashboard", Component: UserDashboard },
+      { path: "explore", Component: UserDashboard },
       { path: "concerts/:id", Component: ConcertDetailPage },
       { path: "booking/:id", Component: BookingPage },
       { path: "my-tickets", Component: MyTicketsPage },
@@ -110,6 +109,7 @@ export const router = createBrowserRouter([
       { index: true, Component: AdminDashboard },
       { path: "concerts", Component: AdminConcertsPage },
       { path: "transactions", Component: AdminTransactionsPage },
+      { path: "users", Component: AdminUsersPage },
     ],
   },
   {

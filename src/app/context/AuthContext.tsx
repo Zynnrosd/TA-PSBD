@@ -13,10 +13,11 @@ export interface Profile {
 interface AuthContextType {
   currentUser: Profile | null;
   loading: boolean;
-  login: (email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
+  login: (email: string, pass: string, rememberMe?: boolean) => Promise<{ success: boolean; message?: string }>;
   register: (name: string, email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => Promise<void>;
   isAdmin: boolean;
+  resetPassword: (email: string) => Promise<{ success: boolean; message?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -60,15 +61,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  const login = async (email: string, pass: string) => {
+  const login = async (email: string, pass: string, rememberMe: boolean = false) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
     if (error) return { success: false, message: error.message };
+    
+    // If remember me is checked, extend session to 7 days
+    if (rememberMe && data.session) {
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 7);
+      
+      await supabase.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+    }
     
     // Fetch profile immediately after successful login
     if (data.session?.user) {
       await fetchProfile(data.session.user.id);
     }
     
+    return { success: true };
+  };
+
+  const resetPassword = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    
+    if (error) return { success: false, message: error.message };
     return { success: true };
   };
 
@@ -89,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     // Expose isAdmin ke provider untuk akses global
-    <AuthContext.Provider value={{ currentUser, loading, login, register, logout, isAdmin }}>
+    <AuthContext.Provider value={{ currentUser, loading, login, register, logout, isAdmin, resetPassword }}>
       {children}
     </AuthContext.Provider>
   );

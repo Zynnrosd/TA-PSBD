@@ -33,16 +33,28 @@ export interface Ticket {
   bookingTimestamp: string;
 }
 
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: "user" | "admin";
+  createdAt: string;
+}
+
 interface DataContextType {
   concerts: Concert[];
   tickets: Ticket[];
+  users: User[];
   loadingData: boolean;
+  loadingUsers: boolean;
   getConcert: (id: string) => Concert | undefined;
   getTicket: (id: string) => Ticket | undefined;
+  getUser: (id: string) => User | undefined;
   getUserTickets: (userId: string) => Ticket[];
   getPendingTickets: (userId: string) => Ticket[];
   payTicket: (ticketId: string) => Promise<{ success: boolean; message: string }>;
   refreshData: () => Promise<void>;
+  fetchUsers: () => Promise<void>;
 
   addConcert: (data: Omit<Concert, "id" | "createdAt">) => Promise<void>;
   updateConcert: (id: string, data: Partial<Concert>) => Promise<void>;
@@ -50,6 +62,7 @@ interface DataContextType {
   restoreConcert: (id: string) => Promise<void>;
   hardDeleteConcert: (id: string) => Promise<void>;
   bookTicket: (concertId: string, category: string, quantity: number, paymentMethod: string) => Promise<{ success: boolean; message?: string; ticketId?: string }>;
+  cancelBooking: (ticketId: string) => Promise<{ success: boolean; message?: string }>;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -58,7 +71,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const { currentUser } = useAuth();
   const [concerts, setConcerts] = useState<Concert[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [loadingData, setLoadingData] = useState(true);
+  const [loadingUsers, setLoadingUsers] = useState(false);
 
   // FUNGSI AMBIL DATA DARI SUPABASE
   const fetchAllData = async () => {
@@ -91,11 +106,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setConcerts(formattedConcerts);
 
       if (currentUser) {
-        const { data: ticketData, error: ticketErr } = await supabase
+        // Admin sees all bookings, regular users see only their own
+        const isAdmin = currentUser.role === 'admin';
+        const query = supabase
           .from('bookings')
           .select('*')
-          .eq('user_id', currentUser.id)
           .order('booking_timestamp', { ascending: false });
+        
+        if (!isAdmin) {
+          query.eq('user_id', currentUser.id);
+        }
+        
+        const { data: ticketData, error: ticketErr } = await query;
 
         if (ticketErr) throw ticketErr;
 
@@ -128,8 +150,35 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // HELPER FUNCTIONS
   const getConcert = (id: string) => concerts.find((c) => c.id === id);
   const getTicket = (id: string) => tickets.find((t) => t.id === id);
+  const getUser = (id: string) => users.find((u) => u.id === id);
   const getUserTickets = (userId: string) => tickets.filter((t) => t.userId === userId && t.status === "booked");
   const getPendingTickets = (userId: string) => tickets.filter((t) => t.userId === userId && t.status === "pending");
+
+  // Fetch all users (for admin)
+  const fetchUsers = async () => {
+    setLoadingUsers(true);
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const formattedUsers: User[] = data.map((u: any) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        createdAt: u.created_at || ""
+      }));
+      setUsers(formattedUsers);
+    } catch (err) {
+      console.error("Error fetching users:", err);
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
 
   // FUNGSI BAYAR TIKET
   const payTicket = async (ticketId: string) => {
@@ -264,11 +313,93 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Cancel booking and restore seats
+  const cancelBooking = async (ticketId: string) => {
+    try {
+      const ticket = tickets.find(t => t.id === ticketId);
+      if (!ticket) {
+        return { success: false, message: "Booking not found in local state" };
+      }
+
+      const concert = concerts.find(c => c.id === ticket.concertId);
+      if (!concert) {
+        return { success: false, message: "Concert not found" };
+      }
+
+      console.log("Attempting to cancel booking:", ticketId);
+
+      // Delete booking from Supabase
+      const { data: deleteData, error: deleteError } = await supabase
+        .from('bookings')
+        .delete()
+        .eq('id', ticketId)
+        .select();
+
+      if (deleteError) {
+        console.error("Supabase delete error:", deleteError);
+        return { 
+          success: false, 
+          message: `Failed to delete booking: ${deleteError.message}. This may be due to insufficient permissions (RLS policy).` 
+        };
+      }
+
+      console.log("Delete response:", deleteData);
+
+      // Verify the delete actually worked by checking if any rows were deleted
+      if (!deleteData || deleteData.length === 0) {
+        console.error("No rows were deleted - RLS policy may be blocking the operation");
+        return { 
+          success: false, 
+          message: "Booking could not be deleted. Please check if you have permission to cancel this booking or if it has already been processed." 
+        };
+      }
+
+      // Restore available seats
+      const newAvailableSeats = concert.availableSeats + ticket.quantity;
+      const newStatus = concert.status === "sold_out" ? "active" : concert.status;
+
+      const { error: updateError } = await supabase
+        .from('concerts')
+        .update({
+          available_seats: newAvailableSeats,
+          status: newStatus
+        })
+        .eq('id', concert.id);
+
+      if (updateError) {
+        console.error("Error restoring seats:", updateError);
+        // Still consider success since booking was deleted
+      }
+
+      // Verify deletion by re-fetching data from Supabase
+      console.log("Verifying deletion by fetching fresh data...");
+      await fetchAllData();
+
+      // Check if ticket still exists after refresh
+      const ticketStillExists = tickets.find(t => t.id === ticketId);
+      if (ticketStillExists) {
+        console.error("Ticket still exists after deletion and refresh!");
+        return { 
+          success: false, 
+          message: "Booking deletion was not persisted. Please try again or contact support." 
+        };
+      }
+
+      console.log("Booking successfully cancelled and verified");
+      return { success: true };
+
+    } catch (error: any) {
+      console.error("Cancel booking error:", error);
+      return { success: false, message: error.message || "An unexpected error occurred" };
+    }
+  };
+
   return (
     <DataContext.Provider value={{
-      concerts, tickets, loadingData,
-      getConcert, getTicket, getUserTickets, getPendingTickets, payTicket, refreshData: fetchAllData,
-      addConcert, updateConcert, softDeleteConcert, restoreConcert, hardDeleteConcert, bookTicket
+      concerts, tickets, users, loadingData, loadingUsers,
+      getConcert, getTicket, getUser, getUserTickets, getPendingTickets, payTicket, refreshData: fetchAllData, fetchUsers,
+      addConcert, updateConcert, softDeleteConcert, restoreConcert, hardDeleteConcert, bookTicket,
+      cancelBooking
     }}>
       {children}
     </DataContext.Provider>
