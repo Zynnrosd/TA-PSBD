@@ -1,23 +1,24 @@
-import { createBrowserRouter, Navigate, Outlet } from "react-router";
-import { Navbar } from "./components/Navbar";
-import { AdminSidebar } from "./components/AdminSidebar";
-import { LandingPage } from "./pages/LandingPage";
-import { LoginPage } from "./pages/LoginPage";
-import { RegisterPage } from "./pages/RegisterPage";
-import { UserDashboard } from "./pages/UserDashboard";
-import { ConcertDetailPage } from "./pages/ConcertDetailPage";
-import { BookingPage } from "./pages/BookingPage";
-import { MyTicketsPage } from "./pages/MyTicketsPage";
-import { TicketDetailPage } from "./pages/TicketDetailPage";
-import { AdminDashboard } from "./pages/AdminDashboard";
-import { AdminConcertsPage } from "./pages/AdminConcertsPage";
-import { AdminTransactionsPage } from "./pages/AdminTransactionsPage";
-import { AdminUsersPage } from "./pages/AdminUsersPage";
-import { FavoritesPage } from "./pages/FavoritesPage";
-import { CartPage } from "./pages/CartPage";
-import { PaymentConfirmPage } from "./pages/PaymentConfirmPage";
-import { ProfilePage } from "./pages/ProfilePage";
-import { useAuth } from "./context/AuthContext";
+/* eslint-disable react-refresh/only-export-components */
+import { createBrowserRouter, Navigate, Outlet } from 'react-router';
+import { Navbar } from './components/Navbar';
+import { AdminSidebar } from './components/AdminSidebar';
+import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { UserDashboard } from './pages/UserDashboard';
+import { ConcertDetailPage } from './pages/ConcertDetailPage';
+import { BookingPage } from './pages/BookingPage';
+import { MyTicketsPage } from './pages/MyTicketsPage';
+import { TicketDetailPage } from './pages/TicketDetailPage';
+import { AdminDashboard } from './pages/AdminDashboard';
+import { AdminConcertsPage } from './pages/AdminConcertsPage';
+import { AdminTransactionsPage } from './pages/AdminTransactionsPage';
+import { AdminUsersPage } from './pages/AdminUsersPage';
+import { FavoritesPage } from './pages/FavoritesPage';
+import { CartPage } from './pages/CartPage';
+import { PaymentConfirmPage } from './pages/PaymentConfirmPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { useAuth } from './context/AuthContext';
 
 // Layout wrappers
 function UserLayout() {
@@ -31,8 +32,12 @@ function UserLayout() {
     );
   }
 
-  if (!currentUser) return <Navigate to="/login" replace />;
-  if (currentUser.role === "admin") return <Navigate to="/admin" replace />;
+  if (!currentUser) {
+    return <Navigate to="/login" replace />;
+  }
+  if (currentUser.role === 'admin') {
+    return <Navigate to="/admin" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
@@ -56,8 +61,12 @@ function AdminLayout() {
     );
   }
 
-  if (!currentUser) return <Navigate to="/login" replace />;
-  if (currentUser.role !== "admin") return <Navigate to="/explore" replace />;
+  if (!currentUser) {
+    return <Navigate to="/login" replace />;
+  }
+  if (currentUser.role !== 'admin') {
+    return <Navigate to="/explore" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex font-sans">
@@ -75,45 +84,45 @@ function AdminLayout() {
 
 export const router = createBrowserRouter([
   {
-    path: "/",
+    path: '/',
     Component: LandingPage,
   },
   {
-    path: "login",
+    path: 'login',
     Component: LoginPage,
   },
   {
-    path: "register",
+    path: 'register',
     Component: RegisterPage,
   },
   {
     // Layout untuk User Biasa
     element: <UserLayout />,
     children: [
-      { path: "explore", Component: UserDashboard },
-      { path: "concerts/:id", Component: ConcertDetailPage },
-      { path: "booking/:id", Component: BookingPage },
-      { path: "my-tickets", Component: MyTicketsPage },
-      { path: "tickets/:id", Component: TicketDetailPage },
-      { path: "favorites", Component: FavoritesPage },
-      { path: "cart", Component: CartPage },
-      { path: "payment/:ticketId", Component: PaymentConfirmPage },
-      { path: "profile", Component: ProfilePage },
+      { path: 'explore', Component: UserDashboard },
+      { path: 'concerts/:id', Component: ConcertDetailPage },
+      { path: 'booking/:id', Component: BookingPage },
+      { path: 'my-tickets', Component: MyTicketsPage },
+      { path: 'tickets/:id', Component: TicketDetailPage },
+      { path: 'favorites', Component: FavoritesPage },
+      { path: 'cart', Component: CartPage },
+      { path: 'payment/:ticketId', Component: PaymentConfirmPage },
+      { path: 'profile', Component: ProfilePage },
     ],
   },
   {
     // Layout untuk Admin
-    path: "/admin",
+    path: '/admin',
     element: <AdminLayout />,
     children: [
       { index: true, Component: AdminDashboard },
-      { path: "concerts", Component: AdminConcertsPage },
-      { path: "transactions", Component: AdminTransactionsPage },
-      { path: "users", Component: AdminUsersPage },
+      { path: 'concerts', Component: AdminConcertsPage },
+      { path: 'transactions', Component: AdminTransactionsPage },
+      { path: 'users', Component: AdminUsersPage },
     ],
   },
   {
-    path: "*",
+    path: '*',
     element: <Navigate to="/login" replace />,
   },
 ]);

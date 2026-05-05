@@ -28,7 +28,7 @@ export function HeroSection({ concerts }: HeroSectionProps) {
 
   // Auto-rotate every 5 seconds
   useEffect(() => {
-    if (!isAutoPlaying || featuredConcerts.length <= 1) return;
+    if (!isAutoPlaying || featuredConcerts.length <= 1) {return;}
     
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 
 interface FavoritesContextType {
   favorites: string[];
@@ -32,17 +33,12 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   }, [favorites]);
 
   const toggleFavorite = useCallback((concertId: string) => {
-    setFavorites((prev) =>
-      prev.includes(concertId)
-        ? prev.filter((id) => id !== concertId)
-        : [...prev, concertId]
+    setFavorites(prev =>
+      prev.includes(concertId) ? prev.filter(id => id !== concertId) : [...prev, concertId]
     );
   }, []);
 
-  const isFavorite = useCallback(
-    (concertId: string) => favorites.includes(concertId),
-    [favorites]
-  );
+  const isFavorite = useCallback((concertId: string) => favorites.includes(concertId), [favorites]);
 
   return (
     <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite }}>
@@ -53,6 +49,8 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 
 export function useFavorites() {
   const ctx = useContext(FavoritesContext);
-  if (!ctx) throw new Error("useFavorites must be used within FavoritesProvider");
+  if (!ctx) {
+    throw new Error('useFavorites must be used within FavoritesProvider');
+  }
   return ctx;
 }

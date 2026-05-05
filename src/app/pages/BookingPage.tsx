@@ -1,14 +1,24 @@
-import { useState } from "react";
-import { useParams, useNavigate } from "react-router";
-import { motion } from "motion/react";
-import { ArrowLeft, Check, MapPin, CreditCard, ShieldCheck, Plus, Minus, Wallet, Building2 } from "lucide-react";
-import { useData } from "../context/DataContext";
-import { useAuth } from "../context/AuthContext";
-import { PageTransition } from "../components/PageTransition";
-import { formatIDR } from "../utils/format";
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router';
+import { motion } from 'motion/react';
+import {
+  ArrowLeft,
+  Check,
+  MapPin,
+  CreditCard,
+  ShieldCheck,
+  Plus,
+  Minus,
+  Wallet,
+  Building2,
+} from 'lucide-react';
+import { useData } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
+import { PageTransition } from '../components/PageTransition';
+import { formatIDR } from '../utils/format';
 
-type SeatCategory = "Regular" | "VIP" | "VVIP";
-type PaymentMethod = "Credit Card" | "Debit Card" | "GoPay" | "OVO" | "Dana" | "Bank Transfer";
+type SeatCategory = 'Regular' | 'VIP' | 'VVIP';
+type PaymentMethod = 'Credit Card' | 'Debit Card' | 'GoPay' | 'OVO' | 'Dana' | 'Bank Transfer';
 
 interface CategoryOption {
   id: SeatCategory;
@@ -18,15 +28,40 @@ interface CategoryOption {
 }
 
 const CATEGORIES: CategoryOption[] = [
-  { id: "Regular", label: "Regular Seat", priceMultiplier: 1, desc: "Standard viewing experience." },
-  { id: "VIP", label: "VIP Access", priceMultiplier: 1.5, desc: "Premium view with dedicated entrance." },
-  { id: "VVIP", label: "VVIP Lounge", priceMultiplier: 2.5, desc: "Front row, lounge access & merch." },
+  {
+    id: 'Regular',
+    label: 'Regular Seat',
+    priceMultiplier: 1,
+    desc: 'Standard viewing experience.',
+  },
+  {
+    id: 'VIP',
+    label: 'VIP Access',
+    priceMultiplier: 1.5,
+    desc: 'Premium view with dedicated entrance.',
+  },
+  {
+    id: 'VVIP',
+    label: 'VVIP Lounge',
+    priceMultiplier: 2.5,
+    desc: 'Front row, lounge access & merch.',
+  },
 ];
 
-const PAYMENT_METHODS: { id: PaymentMethod; label: string; icon: any; desc: string }[] = [
-  { id: "Credit Card", label: "Credit / Debit Card", icon: CreditCard, desc: "Visa, Mastercard, JCB" },
-  { id: "Bank Transfer", label: "Virtual Account", icon: Building2, desc: "Instant confirmation" },
-  { id: "GoPay", label: "E-Wallet", icon: Wallet, desc: "GoPay, OVO, Dana" },
+const PAYMENT_METHODS: {
+  id: PaymentMethod;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  desc: string;
+}[] = [
+  {
+    id: 'Credit Card',
+    label: 'Credit / Debit Card',
+    icon: CreditCard,
+    desc: 'Visa, Mastercard, JCB',
+  },
+  { id: 'Bank Transfer', label: 'Virtual Account', icon: Building2, desc: 'Instant confirmation' },
+  { id: 'GoPay', label: 'E-Wallet', icon: Wallet, desc: 'GoPay, OVO, Dana' },
 ];
 
 export function BookingPage() {
@@ -35,12 +70,14 @@ export function BookingPage() {
   const { getConcert, bookTicket } = useData();
   const { currentUser } = useAuth();
 
-  const concert = getConcert(id || "");
+  const concert = getConcert(id || '');
   const [quantity, setQuantity] = useState<number>(1);
   const [category, setCategory] = useState<CategoryOption>(CATEGORIES[0]);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Credit Card");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Credit Card');
 
-  if (!concert) return null;
+  if (!concert) {
+    return null;
+  }
 
   const maxSeats = concert.availableSeats;
 
@@ -70,27 +107,22 @@ export function BookingPage() {
   const total = subtotal + fees;
 
   const handleBooking = async () => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      return;
+    }
     try {
-      const result = await bookTicket(
-        concert.id,
-        category.id,
-        safeQuantity,
-        paymentMethod
-      );
+      const result = await bookTicket(concert.id, category.id, safeQuantity, paymentMethod);
       if (result.success) {
         navigate(`/payment/${result.ticketId}`);
       }
     } catch (error) {
-      console.error("Booking failed:", error);
+      console.error('Booking failed:', error);
     }
   };
 
   return (
     <PageTransition className="relative min-h-screen bg-neutral-50 pb-32 text-neutral-900 overflow-x-hidden">
-
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-
         <motion.button
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -107,7 +139,9 @@ export function BookingPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
-              <h1 className="text-3xl md:text-4xl font-bold text-neutral-900 tracking-tight mb-2">Complete Your Order</h1>
+              <h1 className="text-3xl md:text-4xl font-bold text-neutral-900 tracking-tight mb-2">
+                Complete Your Order
+              </h1>
               <p className="text-neutral-500 font-medium">Secure your spot in 3 simple steps.</p>
             </motion.div>
 
@@ -119,11 +153,15 @@ export function BookingPage() {
               className="space-y-4"
             >
               <div className="flex items-center gap-3 border-b border-neutral-200 pb-3">
-                <div className="w-6 h-6 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs">1</div>
-                <h2 className="text-xs font-bold text-neutral-900 uppercase tracking-widest">Select Category</h2>
+                <div className="w-6 h-6 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs">
+                  1
+                </div>
+                <h2 className="text-xs font-bold text-neutral-900 uppercase tracking-widest">
+                  Select Category
+                </h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {CATEGORIES.map((cat) => {
+                {CATEGORIES.map(cat => {
                   const isSelected = category.id === cat.id;
                   return (
                     <button
@@ -131,12 +169,14 @@ export function BookingPage() {
                       onClick={() => setCategory(cat)}
                       className={`relative p-5 rounded-xl text-left transition-all duration-200 border ${
                         isSelected
-                          ? "border-neutral-900 bg-white"
-                          : "border-neutral-200 bg-white hover:border-neutral-400"
+                          ? 'border-neutral-900 bg-white'
+                          : 'border-neutral-200 bg-white hover:border-neutral-400'
                       }`}
                     >
                       <div className="flex justify-between items-start mb-3">
-                        <p className={`font-bold uppercase tracking-widest text-[10px] ${isSelected ? "text-neutral-900" : "text-neutral-500"}`}>
+                        <p
+                          className={`font-bold uppercase tracking-widest text-[10px] ${isSelected ? 'text-neutral-900' : 'text-neutral-500'}`}
+                        >
                           {cat.label}
                         </p>
                         {isSelected && (
@@ -149,8 +189,12 @@ export function BookingPage() {
                           </motion.div>
                         )}
                       </div>
-                      <p className="text-2xl font-bold text-neutral-900 mb-1.5">{formatIDR(concert.price * cat.priceMultiplier)}</p>
-                      <p className="text-[11px] text-neutral-500 font-medium leading-relaxed">{cat.desc}</p>
+                      <p className="text-2xl font-bold text-neutral-900 mb-1.5">
+                        {formatIDR(concert.price * cat.priceMultiplier)}
+                      </p>
+                      <p className="text-[11px] text-neutral-500 font-medium leading-relaxed">
+                        {cat.desc}
+                      </p>
                     </button>
                   );
                 })}
@@ -165,8 +209,12 @@ export function BookingPage() {
               className="space-y-4"
             >
               <div className="flex items-center gap-3 border-b border-neutral-200 pb-3">
-                <div className="w-6 h-6 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs">2</div>
-                <h2 className="text-xs font-bold text-neutral-900 uppercase tracking-widest">Number of Tickets</h2>
+                <div className="w-6 h-6 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs">
+                  2
+                </div>
+                <h2 className="text-xs font-bold text-neutral-900 uppercase tracking-widest">
+                  Number of Tickets
+                </h2>
               </div>
 
               <div className="flex items-center gap-4">
@@ -176,8 +224,8 @@ export function BookingPage() {
                     disabled={quantity <= 1}
                     className={`w-10 h-10 flex items-center justify-center border rounded-lg transition-colors ${
                       quantity <= 1
-                        ? "bg-neutral-50 border-neutral-200 text-neutral-300 cursor-not-allowed"
-                        : "bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-neutral-400 hover:text-neutral-900"
+                        ? 'bg-neutral-50 border-neutral-200 text-neutral-300 cursor-not-allowed'
+                        : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-neutral-400 hover:text-neutral-900'
                     }`}
                   >
                     <Minus className="w-4 h-4" />
@@ -192,7 +240,9 @@ export function BookingPage() {
                       onChange={handleQuantityChange}
                       className="w-16 text-center text-3xl font-bold text-neutral-900 bg-transparent outline-none focus:ring-0"
                     />
-                    <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mt-0.5">Seats</span>
+                    <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mt-0.5">
+                      Seats
+                    </span>
                   </div>
 
                   <button
@@ -200,8 +250,8 @@ export function BookingPage() {
                     disabled={quantity >= maxSeats}
                     className={`w-10 h-10 flex items-center justify-center border rounded-lg transition-colors ${
                       quantity >= maxSeats
-                        ? "bg-neutral-50 border-neutral-200 text-neutral-300 cursor-not-allowed"
-                        : "bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-neutral-400 hover:text-neutral-900"
+                        ? 'bg-neutral-50 border-neutral-200 text-neutral-300 cursor-not-allowed'
+                        : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:border-neutral-400 hover:text-neutral-900'
                     }`}
                   >
                     <Plus className="w-4 h-4" />
@@ -209,7 +259,9 @@ export function BookingPage() {
                 </div>
 
                 <div className="bg-neutral-100 px-4 py-2.5 rounded-lg border border-neutral-200 flex flex-col">
-                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Available</span>
+                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
+                    Available
+                  </span>
                   <span className="text-sm font-bold text-neutral-900">{maxSeats} Tickets</span>
                 </div>
               </div>
@@ -223,11 +275,15 @@ export function BookingPage() {
               className="space-y-4"
             >
               <div className="flex items-center gap-3 border-b border-neutral-200 pb-3">
-                <div className="w-6 h-6 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs">3</div>
-                <h2 className="text-xs font-bold text-neutral-900 uppercase tracking-widest">Payment Method</h2>
+                <div className="w-6 h-6 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs">
+                  3
+                </div>
+                <h2 className="text-xs font-bold text-neutral-900 uppercase tracking-widest">
+                  Payment Method
+                </h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {PAYMENT_METHODS.map((method) => {
+                {PAYMENT_METHODS.map(method => {
                   const isSelected = paymentMethod === method.id;
                   return (
                     <button
@@ -235,22 +291,30 @@ export function BookingPage() {
                       onClick={() => setPaymentMethod(method.id)}
                       className={`relative flex flex-col items-start p-5 rounded-xl border transition-all duration-200 ${
                         isSelected
-                          ? "border-neutral-900 bg-white"
-                          : "border-neutral-200 bg-white hover:border-neutral-400"
+                          ? 'border-neutral-900 bg-white'
+                          : 'border-neutral-200 bg-white hover:border-neutral-400'
                       }`}
                     >
                       <div className="w-full">
                         <div className="flex items-center justify-between mb-3 w-full">
-                          <div className={`p-2.5 rounded-lg ${isSelected ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-500"}`}>
+                          <div
+                            className={`p-2.5 rounded-lg ${isSelected ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-500'}`}
+                          >
                             <method.icon className="w-5 h-5" />
                           </div>
-                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                            isSelected ? "border-neutral-900" : "border-neutral-300"
-                          }`}>
+                          <div
+                            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                              isSelected ? 'border-neutral-900' : 'border-neutral-300'
+                            }`}
+                          >
                             {isSelected && <div className="w-2 h-2 bg-neutral-900 rounded-full" />}
                           </div>
                         </div>
-                        <p className={`font-bold text-sm mb-0.5 ${isSelected ? "text-neutral-900" : "text-neutral-700"}`}>{method.label}</p>
+                        <p
+                          className={`font-bold text-sm mb-0.5 ${isSelected ? 'text-neutral-900' : 'text-neutral-700'}`}
+                        >
+                          {method.label}
+                        </p>
                         <p className="text-[10px] text-neutral-500 font-medium">{method.desc}</p>
                       </div>
                     </button>
@@ -272,17 +336,26 @@ export function BookingPage() {
                 <img src={concert.image} alt="Concert" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                 <div className="absolute bottom-5 left-5 right-5">
-                  <p className="text-[9px] font-bold text-white/80 uppercase tracking-widest mb-1">{concert.artist}</p>
-                  <h3 className="text-xl font-bold text-white leading-tight truncate">{concert.title}</h3>
+                  <p className="text-[9px] font-bold text-white/80 uppercase tracking-widest mb-1">
+                    {concert.artist}
+                  </p>
+                  <h3 className="text-xl font-bold text-white leading-tight truncate">
+                    {concert.title}
+                  </h3>
                 </div>
               </div>
               <div className="p-6 space-y-5">
                 <div className="flex items-start gap-3 pb-5 border-b border-neutral-200">
                   <MapPin className="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
-                  <p className="text-sm font-medium text-neutral-600 leading-relaxed">{concert.venue}, {concert.city}</p>
+                  <p className="text-sm font-medium text-neutral-600 leading-relaxed">
+                    {concert.venue}, {concert.city}
+                  </p>
                 </div>
                 <div className="flex justify-between items-center text-sm text-neutral-600 font-medium">
-                  <span>{category.label} <span className="font-bold text-neutral-900">× {safeQuantity}</span></span>
+                  <span>
+                    {category.label}{' '}
+                    <span className="font-bold text-neutral-900">× {safeQuantity}</span>
+                  </span>
                   <span className="font-bold text-neutral-900">{formatIDR(subtotal)}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs text-neutral-500 font-medium">
@@ -291,8 +364,12 @@ export function BookingPage() {
                 </div>
                 <div className="pt-5 border-t border-neutral-200">
                   <div className="flex justify-between items-end">
-                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Total Due</span>
-                    <span className="text-3xl font-bold text-neutral-900 tracking-tight">{formatIDR(total)}</span>
+                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">
+                      Total Due
+                    </span>
+                    <span className="text-3xl font-bold text-neutral-900 tracking-tight">
+                      {formatIDR(total)}
+                    </span>
                   </div>
                 </div>
               </div>

@@ -1,12 +1,22 @@
-import { ReactNode, useState } from "react";
-import { motion } from "motion/react";
-import { Link } from "react-router";
-import { Ticket, Calendar, MapPin, Music2, ArrowRight, DollarSign, Users, Eye, TicketIcon } from "lucide-react";
-import { useData } from "../context/DataContext";
-import { useAuth } from "../context/AuthContext";
-import { StatusBadge } from "../components/StatusBadge";
-import { PageTransition } from "../components/PageTransition";
-import { formatIDR } from "../utils/format";
+import { ReactNode, useState } from 'react';
+import { motion } from 'motion/react';
+import { Link } from 'react-router';
+import {
+  Ticket,
+  Calendar,
+  MapPin,
+  Music2,
+  ArrowRight,
+  DollarSign,
+  Users,
+  Eye,
+  TicketIcon,
+} from 'lucide-react';
+import { useData } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
+import { StatusBadge } from '../components/StatusBadge';
+import { PageTransition } from '../components/PageTransition';
+import { formatIDR } from '../utils/format';
 import {
   Pagination,
   PaginationContent,
@@ -15,12 +25,12 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "../components/ui/pagination";
+} from '../components/ui/pagination';
 
 const SEAT_COLORS: Record<string, { bg: string; text: string }> = {
-  Regular: { bg: "bg-zinc-100", text: "text-zinc-600" },
-  VIP: { bg: "bg-zinc-200", text: "text-zinc-800" },
-  VVIP: { bg: "bg-zinc-900", text: "text-white" },
+  Regular: { bg: 'bg-zinc-100', text: 'text-zinc-600' },
+  VIP: { bg: 'bg-zinc-200', text: 'text-zinc-800' },
+  VVIP: { bg: 'bg-zinc-900', text: 'text-white' },
 };
 
 const containerVariants = {
@@ -40,7 +50,7 @@ const itemVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: "spring" as const,
+      type: 'spring' as const,
       stiffness: 100,
       damping: 15,
     },
@@ -53,7 +63,7 @@ const statsVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: "spring" as const,
+      type: 'spring' as const,
       stiffness: 80,
       damping: 12,
     },
@@ -69,29 +79,31 @@ export function MyTicketsPage() {
 
   const tickets = currentUser ? getUserTickets(currentUser.id) : [];
   const ticketsWithConcerts = tickets
-    .map((t) => ({ ticket: t, concert: getConcert(t.concertId) }))
-    .filter((x) => x.concert !== undefined);
+    .map(t => ({ ticket: t, concert: getConcert(t.concertId) }))
+    .filter(x => x.concert !== undefined);
 
   const totalSpent = tickets.reduce((sum, t) => sum + t.totalPrice, 0);
   const totalTickets = tickets.reduce((sum, t) => sum + t.quantity, 0);
 
   const stats = [
-    { label: "Total Bookings", value: tickets.length, icon: Ticket },
-    { label: "Seats Secured", value: totalTickets, icon: Users },
-    { label: "Total Spent", value: formatIDR(totalSpent), icon: DollarSign },
+    { label: 'Total Bookings', value: tickets.length, icon: Ticket },
+    { label: 'Seats Secured', value: totalTickets, icon: Users },
+    { label: 'Total Spent', value: formatIDR(totalSpent), icon: DollarSign },
   ];
 
   // Pagination logic
   const totalPages = Math.ceil(ticketsWithConcerts.length / ITEMS_PER_PAGE);
-  const paginatedTickets = ticketsWithConcerts.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
+  const paginatedTickets = ticketsWithConcerts
+    .filter(
+      (item): item is { ticket: typeof item.ticket; concert: NonNullable<typeof item.concert> } =>
+        item.concert !== undefined
+    )
+    .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   // Generate page numbers for pagination
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
-    
+
     if (totalPages <= 7) {
       for (let i = 1; i <= totalPages; i++) {
         pages.push(i);
@@ -105,17 +117,15 @@ export function MyTicketsPage() {
         pages.push(1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages);
       }
     }
-    
+
     return pages;
   };
 
   return (
     <PageTransition className="relative min-h-screen bg-[#FAFAFA] selection:bg-zinc-900 selection:text-white overflow-x-hidden">
-      
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24">
-        
         {/* Header */}
-        <motion.header 
+        <motion.header
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
@@ -138,7 +148,7 @@ export function MyTicketsPage() {
             to="/explore"
             className="inline-flex items-center gap-2 px-5 py-2.5 border border-zinc-300 rounded-full text-zinc-700 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 text-sm font-medium transition-all duration-300 group"
           >
-            <Music2 className="w-4 h-4" /> 
+            <Music2 className="w-4 h-4" />
             Browse Events
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
@@ -164,9 +174,7 @@ export function MyTicketsPage() {
                     <p className="text-zinc-400 text-xs font-medium uppercase tracking-widest mb-3">
                       {label}
                     </p>
-                    <p className="text-zinc-900 text-3xl font-light tracking-tight">
-                      {value}
-                    </p>
+                    <p className="text-zinc-900 text-3xl font-light tracking-tight">{value}</p>
                   </div>
                   <div className="w-10 h-10 border border-zinc-200 flex items-center justify-center">
                     <Icon className="w-4 h-4 text-zinc-400" />
@@ -200,7 +208,7 @@ export function MyTicketsPage() {
                     <TicketCard
                       key={ticket.id}
                       ticket={ticket}
-                      concert={concert!}
+                      concert={concert}
                       seatStyle={seatStyle}
                     />
                   );
@@ -219,8 +227,10 @@ export function MyTicketsPage() {
                     <PaginationContent>
                       <PaginationItem>
                         <PaginationPrevious
-                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                          className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                          className={
+                            currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'
+                          }
                         />
                       </PaginationItem>
 
@@ -242,8 +252,12 @@ export function MyTicketsPage() {
 
                       <PaginationItem>
                         <PaginationNext
-                          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                          className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                          className={
+                            currentPage === totalPages
+                              ? 'pointer-events-none opacity-50'
+                              : 'cursor-pointer'
+                          }
                         />
                       </PaginationItem>
                     </PaginationContent>
@@ -263,8 +277,22 @@ function TicketCard({
   concert,
   seatStyle,
 }: {
-  ticket: { id: string; status: string; seatCategory: string; quantity: number; totalPrice: number };
-  concert: { id: string; title: string; artist: string; date: string; venue: string; city: string; image: string };
+  ticket: {
+    id: string;
+    status: string;
+    seatCategory: string;
+    quantity: number;
+    totalPrice: number;
+  };
+  concert: {
+    id: string;
+    title: string;
+    artist: string;
+    date: string;
+    venue: string;
+    city: string;
+    image: string;
+  };
   seatStyle: { bg: string; text: string };
 }) {
   return (
@@ -292,7 +320,9 @@ function TicketCard({
                 {/* Badges Row */}
                 <div className="flex flex-wrap items-center gap-2 mb-4">
                   <StatusBadge status={ticket.status} />
-                  <span className={`text-[10px] font-medium px-2.5 py-1 uppercase tracking-wider ${seatStyle.bg} ${seatStyle.text}`}>
+                  <span
+                    className={`text-[10px] font-medium px-2.5 py-1 uppercase tracking-wider ${seatStyle.bg} ${seatStyle.text}`}
+                  >
                     {ticket.seatCategory}
                   </span>
                 </div>
@@ -308,8 +338,14 @@ function TicketCard({
                 {/* Details */}
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-600">
                   <InfoItem icon={<Calendar className="w-4 h-4" />} text={concert.date} />
-                  <InfoItem icon={<MapPin className="w-4 h-4" />} text={`${concert.venue}, ${concert.city}`} />
-                  <InfoItem icon={<TicketIcon className="w-4 h-4" />} text={`${ticket.quantity} Ticket${ticket.quantity > 1 ? "s" : ""}`} />
+                  <InfoItem
+                    icon={<MapPin className="w-4 h-4" />}
+                    text={`${concert.venue}, ${concert.city}`}
+                  />
+                  <InfoItem
+                    icon={<TicketIcon className="w-4 h-4" />}
+                    text={`${ticket.quantity} Ticket${ticket.quantity > 1 ? 's' : ''}`}
+                  />
                 </div>
               </div>
 
@@ -364,9 +400,7 @@ function EmptyState() {
         <Ticket className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 text-zinc-400" />
       </div>
 
-      <h2 className="text-zinc-900 text-2xl font-light tracking-tight mb-2">
-        No tickets yet
-      </h2>
+      <h2 className="text-zinc-900 text-2xl font-light tracking-tight mb-2">No tickets yet</h2>
       <p className="text-zinc-500 text-sm font-normal mb-8 max-w-sm text-center">
         Your concert journey is waiting to begin. Discover upcoming events and secure your spot.
       </p>

@@ -1,9 +1,22 @@
-import { useParams, Link, useNavigate } from "react-router";
-import { motion } from "motion/react";
-import { Calendar, MapPin, Clock, ArrowLeft, Star, Heart, Share2, Info, Ticket, ShieldCheck, ArrowRight } from "lucide-react";
-import { useData } from "../context/DataContext";
-import { useFavorites } from "../context/FavoritesContext";
-import { PageTransition } from "../components/PageTransition";
+import React from 'react';
+import { useParams, Link, useNavigate } from 'react-router';
+import { motion } from 'motion/react';
+import {
+  Calendar,
+  MapPin,
+  Clock,
+  ArrowLeft,
+  Star,
+  Heart,
+  Share2,
+  Info,
+  Ticket,
+  ShieldCheck,
+  ArrowRight,
+} from 'lucide-react';
+import { useData } from '../context/DataContext';
+import { useFavorites } from '../context/FavoritesContext';
+import { PageTransition } from '../components/PageTransition';
 
 export function ConcertDetailPage() {
   const { id } = useParams();
@@ -11,18 +24,18 @@ export function ConcertDetailPage() {
   const { getConcert } = useData();
   const { favorites, toggleFavorite } = useFavorites();
 
-  const concert = getConcert(id || "");
+  const concert = getConcert(id || '');
 
-  if (!concert) return null;
+  if (!concert) {
+    return null;
+  }
 
   const isFavorite = favorites.includes(concert.id);
   const soldOut = concert.availableSeats === 0;
 
   return (
     <PageTransition className="relative min-h-screen bg-neutral-50 overflow-x-hidden flex flex-col">
-
       <div className="relative z-10 flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 pb-32">
-
         {/* Top Navigation */}
         <motion.div
           initial={{ opacity: 0, y: -12 }}
@@ -45,16 +58,16 @@ export function ConcertDetailPage() {
               onClick={() => toggleFavorite(concert.id)}
               className="w-10 h-10 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-neutral-500 hover:border-neutral-400 transition-colors"
             >
-              <Heart className={`w-4 h-4 transition-colors ${isFavorite ? "fill-neutral-900 text-neutral-900" : "hover:text-neutral-900"}`} />
+              <Heart
+                className={`w-4 h-4 transition-colors ${isFavorite ? 'fill-neutral-900 text-neutral-900' : 'hover:text-neutral-900'}`}
+              />
             </button>
           </div>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-
           {/* LEFT COLUMN: HERO IMAGE & DETAILS */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-8">
-
             {/* Hero Image */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -91,7 +104,11 @@ export function ConcertDetailPage() {
             >
               <InfoCard icon={<Calendar />} label="Date" value={concert.date} />
               <InfoCard icon={<Clock />} label="Time" value={concert.time} />
-              <InfoCard icon={<MapPin />} label="Venue" value={`${concert.venue}, ${concert.city}`} />
+              <InfoCard
+                icon={<MapPin />}
+                label="Venue"
+                value={`${concert.venue}, ${concert.city}`}
+              />
             </motion.div>
 
             {/* Description Card */}
@@ -101,9 +118,13 @@ export function ConcertDetailPage() {
               transition={{ delay: 0.2, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="bg-white border border-neutral-200 p-6 md:p-8 rounded-2xl"
             >
-              <h2 className="text-xl font-bold text-neutral-900 mb-4 tracking-tight">About the Event</h2>
+              <h2 className="text-xl font-bold text-neutral-900 mb-4 tracking-tight">
+                About the Event
+              </h2>
               <p className="text-neutral-600 leading-relaxed">
-                {concert.description ? concert.description : `Experience the magic of ${concert.artist} live in ${concert.city}. This highly anticipated event will feature all their greatest hits along with spectacular visual production. Secure your spot now and witness history in the making.`}
+                {concert.description
+                  ? concert.description
+                  : `Experience the magic of ${concert.artist} live in ${concert.city}. This highly anticipated event will feature all their greatest hits along with spectacular visual production. Secure your spot now and witness history in the making.`}
               </p>
             </motion.div>
           </div>
@@ -120,31 +141,44 @@ export function ConcertDetailPage() {
                 <div className="w-12 h-12 bg-neutral-900 text-white rounded-xl flex items-center justify-center">
                   <Ticket className="w-6 h-6" />
                 </div>
-                <div className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-widest border ${
-                  soldOut
-                    ? "bg-neutral-100 text-neutral-500 border-neutral-200"
-                    : "bg-neutral-900 text-white border-neutral-900"
-                }`}>
-                  {soldOut ? "Sold Out" : "Available"}
+                <div
+                  className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-widest border ${
+                    soldOut
+                      ? 'bg-neutral-100 text-neutral-500 border-neutral-200'
+                      : 'bg-neutral-900 text-white border-neutral-900'
+                  }`}
+                >
+                  {soldOut ? 'Sold Out' : 'Available'}
                 </div>
               </div>
 
               <div className="mb-8">
-                <h3 className="text-[11px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Starting From</h3>
-                <p className="text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">${concert.price.toFixed(2)}</p>
+                <h3 className="text-[11px] font-bold text-neutral-500 uppercase tracking-widest mb-1">
+                  Starting From
+                </h3>
+                <p className="text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
+                  ${concert.price.toFixed(2)}
+                </p>
               </div>
 
               <div className="space-y-4 mb-8">
                 <div className="flex items-center justify-between bg-neutral-50 p-4 rounded-xl border border-neutral-200">
-                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-widest">Remaining Seats</span>
-                  <span className={`text-lg font-bold ${soldOut ? "text-neutral-500" : "text-neutral-900"}`}>
-                    {soldOut ? "0" : concert.availableSeats}
+                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-widest">
+                    Remaining Seats
+                  </span>
+                  <span
+                    className={`text-lg font-bold ${soldOut ? 'text-neutral-500' : 'text-neutral-900'}`}
+                  >
+                    {soldOut ? '0' : concert.availableSeats}
                   </span>
                 </div>
               </div>
 
               {soldOut ? (
-                <button disabled className="w-full py-4 bg-neutral-100 text-neutral-400 text-sm font-bold rounded-xl cursor-not-allowed border border-neutral-200">
+                <button
+                  disabled
+                  className="w-full py-4 bg-neutral-100 text-neutral-400 text-sm font-bold rounded-xl cursor-not-allowed border border-neutral-200"
+                >
                   Tickets Unavailable
                 </button>
               ) : (
@@ -152,7 +186,8 @@ export function ConcertDetailPage() {
                   to={`/booking/${concert.id}`}
                   className="w-full flex items-center justify-center gap-2 py-4 bg-neutral-900 text-white text-sm font-bold rounded-xl hover:bg-neutral-800 transition-colors group"
                 >
-                  Book Tickets <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  Book Tickets{' '}
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               )}
 
@@ -166,21 +201,22 @@ export function ConcertDetailPage() {
               </div>
             </motion.div>
           </div>
-
         </div>
       </div>
     </PageTransition>
   );
 }
 
-function InfoCard({ icon, label, value }: { icon: any, label: string, value: string }) {
+function InfoCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="p-5 rounded-xl bg-white border border-neutral-200 flex flex-col gap-3 hover:border-neutral-300 transition-colors">
       <div className="w-10 h-10 rounded-lg bg-neutral-100 border border-neutral-200 text-neutral-700 flex items-center justify-center">
         <div className="scale-90">{icon}</div>
       </div>
       <div>
-        <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-0.5">{label}</p>
+        <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-0.5">
+          {label}
+        </p>
         <p className="text-sm font-semibold text-neutral-900 truncate">{value}</p>
       </div>
     </div>

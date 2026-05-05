@@ -1,50 +1,77 @@
-import { useMemo, useEffect, useState } from "react";
-import { Users, UserCheck, UserPlus, DollarSign, Calendar, Crown, BarChart3, PieChart as PieChartIcon, Filter, Loader2 } from "lucide-react";
-import { motion } from "motion/react";
-import { useData } from "../context/DataContext";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from "recharts";
+import React, { useMemo, useEffect, useState } from 'react';
+import {
+  Users,
+  UserCheck,
+  UserPlus,
+  DollarSign,
+  Calendar,
+  Crown,
+  BarChart3,
+  PieChart as PieChartIcon,
+  Filter,
+  Loader2,
+} from 'lucide-react';
+import { motion } from 'motion/react';
+import { useData } from '../context/DataContext';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+} from 'recharts';
 
 const containerVariants = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.08 }
-  }
+    transition: { staggerChildren: 0.08 },
+  },
 };
 
 const itemVariants = {
   hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } }
+  show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 24 } },
 };
 
 // Monochrome color palette for pie chart
-type PieFilter = "concert" | "genre" | "status";
+type PieFilter = 'concert' | 'genre' | 'status';
 
 const PIE_COLORS = [
-  "#171717", // neutral-900
-  "#404040", // neutral-700
-  "#525252", // neutral-600
-  "#737373", // neutral-500
-  "#A3A3A3", // neutral-400
-  "#D4D4D4", // neutral-300
+  '#171717', // neutral-900
+  '#404040', // neutral-700
+  '#525252', // neutral-600
+  '#737373', // neutral-500
+  '#A3A3A3', // neutral-400
+  '#D4D4D4', // neutral-300
 ];
 
 export function AdminDashboard() {
   const { concerts, users, tickets, loadingData, loadingUsers, fetchUsers } = useData();
-  const [pieFilter, setPieFilter] = useState<PieFilter>("concert");
-  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const [pieFilter, setPieFilter] = useState<PieFilter>('concert');
+  const today = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 
   // Fetch users on mount
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   // User analytics
   const userStats = useMemo(() => {
     const totalUsers = users.length;
     const activeUserIds = new Set(tickets.map(t => t.userId));
     const activeUsers = activeUserIds.size;
-    
+
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const newUsersThisMonth = users.filter(u => {
@@ -65,7 +92,7 @@ export function AdminDashboard() {
   const barChartData = useMemo(() => {
     // Aggregate revenue by concert from tickets
     const concertRevenue = new Map<string, { name: string; revenue: number; tickets: number }>();
-    
+
     tickets.forEach(ticket => {
       const concert = concerts.find(c => c.id === ticket.concertId);
       if (concert) {
@@ -75,14 +102,15 @@ export function AdminDashboard() {
           existing.tickets += ticket.quantity;
         } else {
           concertRevenue.set(concert.id, {
-            name: concert.title.length > 15 ? concert.title.substring(0, 15) + "..." : concert.title,
+            name:
+              concert.title.length > 15 ? `${concert.title.substring(0, 15)}...` : concert.title,
             revenue: ticket.totalPrice,
-            tickets: ticket.quantity
+            tickets: ticket.quantity,
           });
         }
       }
     });
-    
+
     return Array.from(concertRevenue.values())
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 5);
@@ -90,23 +118,24 @@ export function AdminDashboard() {
 
   // Pie chart data based on filter - using tickets data for accuracy
   const pieChartData = useMemo(() => {
-    if (pieFilter === "concert") {
+    if (pieFilter === 'concert') {
       // Aggregate by concert from tickets
       const concertMap = new Map<string, { name: string; value: number }>();
       tickets.forEach(ticket => {
         const concert = concerts.find(c => c.id === ticket.concertId);
         if (concert) {
-          const name = concert.title.length > 12 ? concert.title.substring(0, 12) + "..." : concert.title;
+          const name =
+            concert.title.length > 12 ? `${concert.title.substring(0, 12)}...` : concert.title;
           concertMap.set(concert.id, {
             name,
-            value: (concertMap.get(concert.id)?.value || 0) + ticket.totalPrice
+            value: (concertMap.get(concert.id)?.value || 0) + ticket.totalPrice,
           });
         }
       });
       return Array.from(concertMap.values())
         .sort((a, b) => b.value - a.value)
         .slice(0, 5);
-    } else if (pieFilter === "genre") {
+    } else if (pieFilter === 'genre') {
       // Aggregate by genre from tickets
       const genreMap = new Map<string, number>();
       tickets.forEach(ticket => {
@@ -129,7 +158,7 @@ export function AdminDashboard() {
         }
       });
       return Array.from(statusMap.entries())
-        .map(([name, value]) => ({ name: name.replace("_", " "), value }))
+        .map(([name, value]) => ({ name: name.replace('_', ' '), value }))
         .sort((a, b) => b.value - a.value);
     }
   }, [tickets, concerts, pieFilter]);
@@ -139,9 +168,12 @@ export function AdminDashboard() {
     // Calculate tickets sold per concert from tickets data
     const concertSales = new Map<string, number>();
     tickets.forEach(ticket => {
-      concertSales.set(ticket.concertId, (concertSales.get(ticket.concertId) || 0) + ticket.quantity);
+      concertSales.set(
+        ticket.concertId,
+        (concertSales.get(ticket.concertId) || 0) + ticket.quantity
+      );
     });
-    
+
     // Sort concerts by actual sales
     return [...concerts]
       .sort((a, b) => (concertSales.get(b.id) || 0) - (concertSales.get(a.id) || 0))
@@ -150,7 +182,11 @@ export function AdminDashboard() {
 
   // Custom tooltip formatter
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    }).format(value);
   };
 
   // Loading state
@@ -226,15 +262,21 @@ export function AdminDashboard() {
         >
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-lg font-medium text-neutral-900 tracking-tight">Top Selling Concerts</h2>
-              <p className="text-xs text-neutral-400 uppercase tracking-wider mt-0.5">Based on ticket sales</p>
+              <h2 className="text-lg font-medium text-neutral-900 tracking-tight">
+                Top Selling Concerts
+              </h2>
+              <p className="text-xs text-neutral-400 uppercase tracking-wider mt-0.5">
+                Based on ticket sales
+              </p>
             </div>
             <Crown className="w-5 h-5 text-neutral-400" />
           </div>
 
           <div className="space-y-5">
             {topConcerts.length === 0 && (
-              <p className="text-center text-neutral-400 text-sm py-10">No concerts available yet.</p>
+              <p className="text-center text-neutral-400 text-sm py-10">
+                No concerts available yet.
+              </p>
             )}
 
             {topConcerts.map((concert, idx) => {
@@ -247,9 +289,15 @@ export function AdminDashboard() {
               return (
                 <div key={concert.id} className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <span className="text-lg font-medium text-neutral-300 w-6">{idx + 1}</span>
-                  <img src={concert.image} alt={concert.title} className="w-14 h-14 object-cover border border-neutral-100 rounded-sm" />
+                  <img
+                    src={concert.image}
+                    alt={concert.title}
+                    className="w-14 h-14 object-cover border border-neutral-100 rounded-sm"
+                  />
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-neutral-900 text-sm truncate">{concert.title}</h3>
+                    <h3 className="font-medium text-neutral-900 text-sm truncate">
+                      {concert.title}
+                    </h3>
                     <p className="text-xs text-neutral-500">{concert.artist}</p>
 
                     <div className="mt-2 flex items-center gap-3">
@@ -263,7 +311,9 @@ export function AdminDashboard() {
                     </div>
                   </div>
                   <div className="text-right hidden sm:block whitespace-nowrap">
-                    <p className="text-sm font-medium text-neutral-900">{sold.toLocaleString()} / {concert.capacity.toLocaleString()}</p>
+                    <p className="text-sm font-medium text-neutral-900">
+                      {sold.toLocaleString()} / {concert.capacity.toLocaleString()}
+                    </p>
                     <p className="text-[10px] uppercase text-neutral-400 tracking-wider">Tickets</p>
                   </div>
                 </div>
@@ -281,8 +331,12 @@ export function AdminDashboard() {
         >
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-lg font-medium text-neutral-900 tracking-tight">Revenue by Concert</h2>
-              <p className="text-xs text-neutral-400 uppercase tracking-wider mt-0.5">Top 5 grossing events</p>
+              <h2 className="text-lg font-medium text-neutral-900 tracking-tight">
+                Revenue by Concert
+              </h2>
+              <p className="text-xs text-neutral-400 uppercase tracking-wider mt-0.5">
+                Top 5 grossing events
+              </p>
             </div>
             <div className="p-2 bg-neutral-50 text-neutral-600 border border-neutral-100 rounded-lg">
               <BarChart3 className="w-4 h-4" />
@@ -298,33 +352,29 @@ export function AdminDashboard() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barChartData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E5" vertical={false} />
-                  <XAxis 
-                    dataKey="name" 
+                  <XAxis
+                    dataKey="name"
                     tick={{ fontSize: 10, fill: '#737373' }}
                     tickLine={false}
                     axisLine={{ stroke: '#E5E5E5' }}
                     interval={0}
                   />
-                  <YAxis 
+                  <YAxis
                     tick={{ fontSize: 10, fill: '#737373' }}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                    tickFormatter={value => `$${(value / 1000).toFixed(0)}k`}
                   />
-                  <Tooltip 
+                  <Tooltip
                     formatter={(value: number) => [formatCurrency(value), 'Revenue']}
-                    contentStyle={{ 
-                      backgroundColor: 'white', 
-                      border: '1px solid #E5E5E5', 
+                    contentStyle={{
+                      backgroundColor: 'white',
+                      border: '1px solid #E5E5E5',
                       borderRadius: '8px',
-                      fontSize: '12px'
+                      fontSize: '12px',
                     }}
                   />
-                  <Bar 
-                    dataKey="revenue" 
-                    fill="#171717" 
-                    radius={[4, 4, 0, 0]}
-                  />
+                  <Bar dataKey="revenue" fill="#171717" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -343,12 +393,14 @@ export function AdminDashboard() {
         >
           <div className="flex items-center gap-2 mb-4">
             <Filter className="w-4 h-4 text-neutral-400" />
-            <h2 className="text-lg font-medium text-neutral-900 tracking-tight">Revenue Distribution</h2>
+            <h2 className="text-lg font-medium text-neutral-900 tracking-tight">
+              Revenue Distribution
+            </h2>
           </div>
           <p className="text-xs text-neutral-400 uppercase tracking-wider mb-4">Filter by</p>
 
           <div className="space-y-2">
-            {(['concert', 'genre', 'status'] as PieFilter[]).map((filter) => (
+            {(['concert', 'genre', 'status'] as PieFilter[]).map(filter => (
               <button
                 key={filter}
                 onClick={() => setPieFilter(filter)}
@@ -366,7 +418,8 @@ export function AdminDashboard() {
 
           <div className="mt-6 pt-6 border-t border-neutral-100">
             <p className="text-xs text-neutral-400 leading-relaxed">
-              View revenue breakdown across different dimensions. Switch between concert, genre, or status views.
+              View revenue breakdown across different dimensions. Switch between concert, genre, or
+              status views.
             </p>
           </div>
         </motion.div>
@@ -396,19 +449,16 @@ export function AdminDashboard() {
                     dataKey="value"
                   >
                     {pieChartData.map((_item, index) => (
-                      <Cell 
-                        key={`cell-${index}`} 
-                        fill={PIE_COLORS[index % PIE_COLORS.length]}
-                      />
+                      <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip 
+                  <Tooltip
                     formatter={(value: number, name: string) => [formatCurrency(value), name]}
-                    contentStyle={{ 
-                      backgroundColor: 'white', 
-                      border: '1px solid #E5E5E5', 
+                    contentStyle={{
+                      backgroundColor: 'white',
+                      border: '1px solid #E5E5E5',
                       borderRadius: '8px',
-                      fontSize: '12px'
+                      fontSize: '12px',
                     }}
                   />
                 </PieChart>
@@ -420,7 +470,7 @@ export function AdminDashboard() {
           <div className="mt-4 flex flex-wrap justify-center gap-4">
             {pieChartData.map((item, index) => (
               <div key={item.name} className="flex items-center gap-2">
-                <div 
+                <div
                   className="w-3 h-3 rounded-sm"
                   style={{ backgroundColor: PIE_COLORS[index % PIE_COLORS.length] }}
                 />
@@ -434,7 +484,17 @@ export function AdminDashboard() {
   );
 }
 
-function StatCard({ title, value, subtitle, icon: Icon }: { title: string; value: string; subtitle: string; icon: any }) {
+function StatCard({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+}: {
+  title: string;
+  value: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+}) {
   return (
     <motion.div
       variants={itemVariants}

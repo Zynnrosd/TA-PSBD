@@ -1,27 +1,35 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from 'react';
 import {
-  Search, Filter, Download, ArrowUpRight, DollarSign,
-  CreditCard, CheckCircle2, History, Loader2
-} from "lucide-react";
-import { useData } from "../context/DataContext";
-import { StatusBadge } from "../components/StatusBadge";
-import { motion } from "motion/react";
-import { formatIDR } from "../utils/format";
+  Search,
+  Filter,
+  Download,
+  ArrowUpRight,
+  DollarSign,
+  CreditCard,
+  CheckCircle2,
+  History,
+  Loader2,
+} from 'lucide-react';
+import { useData } from '../context/DataContext';
+import type { Concert } from '../context/DataContext';
+import { StatusBadge } from '../components/StatusBadge';
+import { motion } from 'motion/react';
+import { formatIDR } from '../utils/format';
 
 export function AdminTransactionsPage() {
   const { tickets, concerts, users, loadingData, loadingUsers, fetchUsers } = useData();
-  const [filterConcert, setFilterConcert] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [filterConcert, setFilterConcert] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Fetch users on mount
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   // LOGIKA FILTER & SEARCH
   const filteredTickets = useMemo(() => {
-    return tickets.filter((t) => {
-      const matchConcert = filterConcert === "all" || t.concertId === filterConcert;
+    return tickets.filter(t => {
+      const matchConcert = filterConcert === 'all' || t.concertId === filterConcert;
       const matchSearch = t.id.toLowerCase().includes(searchQuery.toLowerCase());
       return matchConcert && matchSearch;
     });
@@ -39,25 +47,28 @@ export function AdminTransactionsPage() {
 
   // FUNGSI EXPORT CSV
   const handleExportCSV = () => {
-    if (filteredTickets.length === 0) return alert("No data to export!");
-    const headers = ["Order ID", "User Name", "User Email", "Concert ID", "Amount", "Status"];
+    if (filteredTickets.length === 0) {
+      console.error('No data to export!');
+      return;
+    }
+    const headers = ['Order ID', 'User Name', 'User Email', 'Concert ID', 'Amount', 'Status'];
     const csvRows = filteredTickets.map(t => {
       const user = getUserById(t.userId);
       return [
         `#${t.id}`,
-        user?.name || "Unknown",
-        user?.email || "",
+        user?.name || 'Unknown',
+        user?.email || '',
         t.concertId,
         t.totalPrice.toFixed(2),
-        t.status
-      ].join(",");
+        t.status,
+      ].join(',');
     });
-    const csvContent = [headers.join(","), ...csvRows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const csvContent = [headers.join(','), ...csvRows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `Transactions_${new Date().getTime()}.csv`);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `Transactions_${new Date().getTime()}.csv`);
     link.click();
   };
 
@@ -78,9 +89,12 @@ export function AdminTransactionsPage() {
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium text-neutral-900 tracking-tight mb-1">Transactions</h1>
+          <h1 className="text-2xl font-medium text-neutral-900 tracking-tight mb-1">
+            Transactions
+          </h1>
           <p className="text-neutral-500 text-sm mb-3 max-w-lg">
-            Monitor financial health, track ticket sales across all events, and manage order fulfillment.
+            Monitor financial health, track ticket sales across all events, and manage order
+            fulfillment.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Badge count={stats.total} label="TOTAL ORDERS" />
@@ -99,9 +113,21 @@ export function AdminTransactionsPage() {
 
       {/* TOP STATS CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatMiniCard title="Revenue" value={formatIDR(stats.totalRev)} icon={<DollarSign className="w-5 h-5" />} />
-        <StatMiniCard title="Sales Volume" value={stats.total} icon={<CreditCard className="w-5 h-5" />} />
-        <StatMiniCard title="Success Rate" value={`${((stats.successful / stats.total) * 100 || 0).toFixed(1)}%`} icon={<CheckCircle2 className="w-5 h-5" />} />
+        <StatMiniCard
+          title="Revenue"
+          value={formatIDR(stats.totalRev)}
+          icon={<DollarSign className="w-5 h-5" />}
+        />
+        <StatMiniCard
+          title="Sales Volume"
+          value={stats.total}
+          icon={<CreditCard className="w-5 h-5" />}
+        />
+        <StatMiniCard
+          title="Success Rate"
+          value={`${((stats.successful / stats.total) * 100 || 0).toFixed(1)}%`}
+          icon={<CheckCircle2 className="w-5 h-5" />}
+        />
       </div>
 
       {/* FILTER & SEARCH BAR */}
@@ -111,7 +137,7 @@ export function AdminTransactionsPage() {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search by Order ID..."
             className="w-full pl-10 pr-4 py-2.5 bg-neutral-50 border-none text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300 transition-all rounded-lg"
           />
@@ -120,12 +146,14 @@ export function AdminTransactionsPage() {
         <div className="relative w-full md:w-auto">
           <select
             value={filterConcert}
-            onChange={(e) => setFilterConcert(e.target.value)}
+            onChange={e => setFilterConcert(e.target.value)}
             className="w-full appearance-none pl-4 pr-10 py-2.5 bg-neutral-50 border-none text-sm font-medium text-neutral-700 focus:ring-1 focus:ring-neutral-300 outline-none cursor-pointer rounded-lg"
           >
             <option value="all">ALL CONCERTS</option>
             {concerts.map(c => (
-              <option key={c.id} value={c.id}>{c.title.toUpperCase()}</option>
+              <option key={c.id} value={c.id}>
+                {c.title.toUpperCase()}
+              </option>
             ))}
           </select>
           <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
@@ -138,17 +166,29 @@ export function AdminTransactionsPage() {
           <table className="w-full text-left">
             <thead>
               <tr className="bg-neutral-50 border-b border-neutral-100">
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">Order Details</th>
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">Customer</th>
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">Event Name</th>
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">Amount</th>
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider text-right">Receipt</th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  Order Details
+                </th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  Customer
+                </th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  Event Name
+                </th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  Amount
+                </th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider text-right">
+                  Receipt
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-50">
               {filteredTickets.map((ticket, i) => {
-                const concert = concerts.find(c => c.id === ticket.concertId);
+                const concert = concerts.find((c: Concert) => c.id === ticket.concertId);
                 const user = getUserById(ticket.userId);
 
                 return (
@@ -165,14 +205,20 @@ export function AdminTransactionsPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <p className="text-sm text-neutral-900 font-medium">{user?.name || "Unknown User"}</p>
-                      <p className="text-xs text-neutral-500">{user?.email || ""}</p>
+                      <p className="text-sm text-neutral-900 font-medium">
+                        {user?.name || 'Unknown User'}
+                      </p>
+                      <p className="text-xs text-neutral-500">{user?.email || ''}</p>
                     </td>
                     <td className="px-6 py-4">
-                      <p className="text-sm text-neutral-700 truncate max-w-[180px]">{concert?.title || "Unknown Event"}</p>
+                      <p className="text-sm text-neutral-700 truncate max-w-[180px]">
+                        {concert?.title || 'Unknown Event'}
+                      </p>
                     </td>
                     <td className="px-6 py-4">
-                      <p className="text-sm font-medium text-neutral-900">{formatIDR(ticket.totalPrice)}</p>
+                      <p className="text-sm font-medium text-neutral-900">
+                        {formatIDR(ticket.totalPrice)}
+                      </p>
                     </td>
                     <td className="px-6 py-4">
                       <StatusBadge status={ticket.status} />
@@ -191,7 +237,9 @@ export function AdminTransactionsPage() {
           {filteredTickets.length === 0 && (
             <div className="py-16 text-center">
               <History className="w-10 h-10 text-neutral-200 mx-auto mb-3" />
-              <p className="text-sm text-neutral-400">No transactions found matching your criteria.</p>
+              <p className="text-sm text-neutral-400">
+                No transactions found matching your criteria.
+              </p>
             </div>
           )}
         </div>
@@ -201,7 +249,7 @@ export function AdminTransactionsPage() {
 }
 
 // COMPONENTS
-function Badge({ count, label }: { count: number, label: string }) {
+function Badge({ count, label }: { count: number; label: string }) {
   return (
     <div className="flex items-center gap-1.5 px-3 py-1 border border-neutral-200 text-neutral-600 rounded-lg">
       <span className="text-xs font-medium">{count}</span>
@@ -210,14 +258,24 @@ function Badge({ count, label }: { count: number, label: string }) {
   );
 }
 
-function StatMiniCard({ title, value, icon }: { title: string, value: string | number, icon: any }) {
+function StatMiniCard({
+  title,
+  value,
+  icon,
+}: {
+  title: string;
+  value: string | number;
+  icon: React.ReactNode;
+}) {
   return (
     <div className="bg-white p-5 border border-neutral-200 rounded-lg flex items-center gap-4">
       <div className="w-10 h-10 bg-neutral-50 flex items-center justify-center text-neutral-500 border border-neutral-100 rounded-lg">
         {icon}
       </div>
       <div>
-        <p className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mb-0.5">{title}</p>
+        <p className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mb-0.5">
+          {title}
+        </p>
         <p className="text-xl font-medium text-neutral-900 tracking-tight">{value}</p>
       </div>
     </div>

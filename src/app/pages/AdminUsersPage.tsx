@@ -1,26 +1,26 @@
-import { useState, useMemo, useEffect } from "react";
-import { motion } from "motion/react";
-import { Search, Users, UserCheck, UserPlus, Download, Loader2, Ticket, Mail } from "lucide-react";
-import { useData } from "../context/DataContext";
+import { useState, useMemo, useEffect } from 'react';
+import { motion } from 'motion/react';
+import { Search, Users, UserCheck, UserPlus, Download, Loader2, Ticket, Mail } from 'lucide-react';
+import { useData } from '../context/DataContext';
 
 export function AdminUsersPage() {
   const { users, tickets, loadingUsers, loadingData, fetchUsers } = useData();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"all" | "admin" | "user">("all");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'user'>('all');
 
   // Fetch users on mount
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   // Calculate user stats
   const userStats = useMemo(() => {
     const totalUsers = users.length;
-    
+
     // Active users = users with at least 1 booking
     const activeUserIds = new Set(tickets.map(t => t.userId));
     const activeUsers = activeUserIds.size;
-    
+
     // New users this month
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -35,10 +35,10 @@ export function AdminUsersPage() {
   // Filter users
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
-      const matchesSearch = 
+      const matchesSearch =
         user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.email.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesRole = roleFilter === "all" || user.role === roleFilter;
+      const matchesRole = roleFilter === 'all' || user.role === roleFilter;
       return matchesSearch && matchesRole;
     });
   }, [users, searchQuery, roleFilter]);
@@ -50,22 +50,27 @@ export function AdminUsersPage() {
 
   // Export to CSV
   const handleExportCSV = () => {
-    if (filteredUsers.length === 0) return alert("No users to export!");
-    const headers = ["User ID", "Name", "Email", "Role", "Ticket Count", "Joined Date"];
-    const csvRows = filteredUsers.map(u => [
-      u.id,
-      u.name,
-      u.email,
-      u.role,
-      getUserTicketCount(u.id),
-      new Date(u.createdAt).toLocaleDateString()
-    ].join(","));
-    const csvContent = [headers.join(","), ...csvRows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    if (filteredUsers.length === 0) {
+      console.error('No users to export!');
+      return;
+    }
+    const headers = ['User ID', 'Name', 'Email', 'Role', 'Ticket Count', 'Joined Date'];
+    const csvRows = filteredUsers.map(u =>
+      [
+        u.id,
+        u.name,
+        u.email,
+        u.role,
+        getUserTicketCount(u.id),
+        new Date(u.createdAt).toLocaleDateString(),
+      ].join(',')
+    );
+    const csvContent = [headers.join(','), ...csvRows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `Users_${new Date().getTime()}.csv`);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `Users_${new Date().getTime()}.csv`);
     link.click();
   };
 
@@ -86,7 +91,9 @@ export function AdminUsersPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium text-neutral-900 tracking-tight mb-1">User Management</h1>
+          <h1 className="text-2xl font-medium text-neutral-900 tracking-tight mb-1">
+            User Management
+          </h1>
           <p className="text-neutral-500 text-sm mb-3 max-w-lg">
             View and manage all registered users, their activity, and ticket history.
           </p>
@@ -130,7 +137,7 @@ export function AdminUsersPage() {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search by name or email..."
             className="w-full pl-10 pr-4 py-2.5 bg-neutral-50 border-none text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300 transition-all rounded-lg"
           />
@@ -139,7 +146,7 @@ export function AdminUsersPage() {
         <div className="relative w-full md:w-auto">
           <select
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value as "all" | "admin" | "user")}
+            onChange={e => setRoleFilter(e.target.value as 'all' | 'admin' | 'user')}
             className="w-full appearance-none pl-4 pr-10 py-2.5 bg-neutral-50 border-none text-sm font-medium text-neutral-700 focus:ring-1 focus:ring-neutral-300 outline-none cursor-pointer rounded-lg"
           >
             <option value="all">All Roles</option>
@@ -155,10 +162,18 @@ export function AdminUsersPage() {
           <table className="w-full text-left">
             <thead>
               <tr className="bg-neutral-50 border-b border-neutral-100">
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">User</th>
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">Role</th>
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">Tickets</th>
-                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">Joined Date</th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  User
+                </th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  Role
+                </th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  Tickets
+                </th>
+                <th className="px-6 py-4 text-xs font-medium text-neutral-400 uppercase tracking-wider">
+                  Joined Date
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-50">
@@ -187,26 +202,30 @@ export function AdminUsersPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full ${
-                        user.role === 'admin' 
-                          ? 'bg-neutral-900 text-white' 
-                          : 'bg-neutral-100 text-neutral-700'
-                      }`}>
+                      <span
+                        className={`inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full ${
+                          user.role === 'admin'
+                            ? 'bg-neutral-900 text-white'
+                            : 'bg-neutral-100 text-neutral-700'
+                        }`}
+                      >
                         {user.role === 'admin' ? 'Administrator' : 'User'}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <Ticket className="w-4 h-4 text-neutral-400" />
-                        <span className="text-sm text-neutral-700">{ticketCount} ticket{ticketCount !== 1 ? 's' : ''}</span>
+                        <span className="text-sm text-neutral-700">
+                          {ticketCount} ticket{ticketCount !== 1 ? 's' : ''}
+                        </span>
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       <p className="text-sm text-neutral-600">
-                        {new Date(user.createdAt).toLocaleDateString('en-US', { 
-                          month: 'short', 
-                          day: 'numeric', 
-                          year: 'numeric' 
+                        {new Date(user.createdAt).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
                         })}
                       </p>
                     </td>
@@ -228,7 +247,17 @@ export function AdminUsersPage() {
   );
 }
 
-function StatCard({ title, value, subtitle, icon: Icon }: { title: string, value: string, subtitle: string, icon: any }) {
+function StatCard({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+}: {
+  title: string;
+  value: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -239,7 +268,9 @@ function StatCard({ title, value, subtitle, icon: Icon }: { title: string, value
         <Icon className="w-5 h-5" />
       </div>
       <div>
-        <p className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mb-0.5">{title}</p>
+        <p className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mb-0.5">
+          {title}
+        </p>
         <p className="text-2xl font-medium text-neutral-900 tracking-tight">{value}</p>
         <p className="text-[10px] text-neutral-400 mt-0.5">{subtitle}</p>
       </div>

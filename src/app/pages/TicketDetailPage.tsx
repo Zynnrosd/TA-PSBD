@@ -1,15 +1,26 @@
-import { ReactNode } from "react";
-import { useParams, useNavigate, Link } from "react-router";
-import { motion } from "motion/react";
+import { ReactNode } from 'react';
+import { useParams, useNavigate, Link } from 'react-router';
+import { motion } from 'motion/react';
 import {
-  ArrowLeft, Calendar, MapPin, Clock, Ticket,
-  CheckCircle2, ChevronRight, User, Hash, CreditCard, Music2, ShieldCheck, QrCode
-} from "lucide-react";
-import { useData } from "../context/DataContext";
-import { useAuth } from "../context/AuthContext";
-import { StatusBadge } from "../components/StatusBadge";
-import { PageTransition } from "../components/PageTransition";
-import { formatIDR } from "../utils/format";
+  ArrowLeft,
+  Calendar,
+  MapPin,
+  Clock,
+  Ticket,
+  CheckCircle2,
+  ChevronRight,
+  User,
+  Hash,
+  CreditCard,
+  Music2,
+  ShieldCheck,
+  QrCode,
+} from 'lucide-react';
+import { useData } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
+import { StatusBadge } from '../components/StatusBadge';
+import { PageTransition } from '../components/PageTransition';
+import { formatIDR } from '../utils/format';
 
 export function TicketDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,14 +28,17 @@ export function TicketDetailPage() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
-  const ticket = getTicket(id!);
+  const ticket = id ? getTicket(id) : undefined;
   const concert = ticket ? getConcert(ticket.concertId) : undefined;
 
   if (!ticket || !concert) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
         <p className="text-neutral-500 font-bold mb-4">Ticket not found.</p>
-        <button onClick={() => navigate("/my-tickets")} className="text-neutral-900 text-sm font-bold hover:underline">
+        <button
+          onClick={() => navigate('/my-tickets')}
+          className="text-neutral-900 text-sm font-bold hover:underline"
+        >
           Back to My Tickets
         </button>
       </div>
@@ -35,8 +49,13 @@ export function TicketDetailPage() {
   if (ticket.userId !== currentUser?.id) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <p className="text-neutral-500 font-bold mb-4">You don't have access to this ticket.</p>
-        <button onClick={() => navigate("/my-tickets")} className="text-neutral-900 text-sm font-bold hover:underline">
+        <p className="text-neutral-500 font-bold mb-4">
+          You don&apos;t have access to this ticket.
+        </p>
+        <button
+          onClick={() => navigate('/my-tickets')}
+          className="text-neutral-900 text-sm font-bold hover:underline"
+        >
           Back to My Tickets
         </button>
       </div>
@@ -47,9 +66,7 @@ export function TicketDetailPage() {
 
   return (
     <PageTransition className="relative min-h-screen bg-neutral-50 overflow-x-hidden flex flex-col">
-
       <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-10 pb-20">
-
         {/* Breadcrumb Navigation */}
         <motion.div
           initial={{ opacity: 0, y: -8 }}
@@ -58,7 +75,10 @@ export function TicketDetailPage() {
           className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8"
         >
           <div className="flex items-center gap-2 text-xs font-bold text-neutral-500 uppercase tracking-widest">
-            <Link to="/my-tickets" className="hover:text-neutral-900 transition-colors flex items-center gap-1">
+            <Link
+              to="/my-tickets"
+              className="hover:text-neutral-900 transition-colors flex items-center gap-1"
+            >
               <ArrowLeft className="w-3.5 h-3.5" /> My Tickets
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-neutral-300" />
@@ -85,7 +105,7 @@ export function TicketDetailPage() {
             {/* Top Badges */}
             <div className="absolute top-5 left-5 flex items-center gap-2">
               <StatusBadge status={ticket.status} size="sm" />
-              {ticket.status === "booked" && (
+              {ticket.status === 'booked' && (
                 <span className="flex items-center gap-1 px-2.5 py-1 bg-white/20 backdrop-blur rounded text-[9px] text-white font-bold uppercase tracking-widest">
                   <CheckCircle2 className="w-3 h-3" /> Purchased
                 </span>
@@ -100,8 +120,12 @@ export function TicketDetailPage() {
             </div>
 
             <div className="absolute bottom-5 left-6 right-6">
-              <h1 className="text-white font-bold text-2xl sm:text-3xl leading-tight tracking-tight mb-1 truncate">{concert.title}</h1>
-              <p className="text-white/80 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] truncate">{concert.artist}</p>
+              <h1 className="text-white font-bold text-2xl sm:text-3xl leading-tight tracking-tight mb-1 truncate">
+                {concert.title}
+              </h1>
+              <p className="text-white/80 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] truncate">
+                {concert.artist}
+              </p>
             </div>
           </div>
 
@@ -109,9 +133,13 @@ export function TicketDetailPage() {
           <div className="px-6 sm:px-8 pt-6 pb-4 border-b border-neutral-200">
             <div className="flex items-center justify-between gap-6">
               <div className="flex-1">
-                <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Entry Pass</p>
+                <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">
+                  Entry Pass
+                </p>
                 <p className="text-sm font-bold text-neutral-900">Scan at the venue entrance</p>
-                <p className="text-xs text-neutral-500 mt-1">Present this QR code to enter the event</p>
+                <p className="text-xs text-neutral-500 mt-1">
+                  Present this QR code to enter the event
+                </p>
               </div>
               <div className="w-24 h-24 sm:w-28 sm:h-28 bg-neutral-100 rounded-xl border border-neutral-200 flex items-center justify-center flex-shrink-0">
                 <QrCode className="w-16 h-16 sm:w-20 sm:h-20 text-neutral-900" strokeWidth={1} />
@@ -121,18 +149,22 @@ export function TicketDetailPage() {
 
           {/* Ticket Body */}
           <div className="p-6 sm:p-8 space-y-8">
-
             {/* Seat Category Detail */}
             <div className="flex items-center gap-4 p-4 rounded-xl border border-neutral-200 bg-neutral-50">
               <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-white border border-neutral-200">
                 <Ticket className="w-5 h-5 text-neutral-700" />
               </div>
               <div className="overflow-hidden">
-                <p className="text-sm font-bold tracking-tight text-neutral-900">{ticket.seatCategory} Pass</p>
+                <p className="text-sm font-bold tracking-tight text-neutral-900">
+                  {ticket.seatCategory} Pass
+                </p>
                 <p className="text-[10px] sm:text-xs text-neutral-500 font-medium truncate">
-                  {ticket.seatCategory === "Regular" && "Standard seating area with good sightlines"}
-                  {ticket.seatCategory === "VIP" && "Premium section with enhanced views & lounge access"}
-                  {ticket.seatCategory === "VVIP" && "Front row experience with exclusive backstage perks"}
+                  {ticket.seatCategory === 'Regular' &&
+                    'Standard seating area with good sightlines'}
+                  {ticket.seatCategory === 'VIP' &&
+                    'Premium section with enhanced views & lounge access'}
+                  {ticket.seatCategory === 'VVIP' &&
+                    'Front row experience with exclusive backstage perks'}
                 </p>
               </div>
             </div>
@@ -141,7 +173,9 @@ export function TicketDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               {/* Event Info */}
               <div>
-                <p className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mb-3">Event Details</p>
+                <p className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mb-3">
+                  Event Details
+                </p>
                 <div className="space-y-3">
                   <InfoRow icon={<Calendar />} label="Date" value={concert.date} />
                   <InfoRow icon={<Clock />} label="Time" value={concert.time} />
@@ -152,12 +186,27 @@ export function TicketDetailPage() {
 
               {/* Booking Info */}
               <div>
-                <p className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mb-3">Booking Details</p>
+                <p className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mb-3">
+                  Booking Details
+                </p>
                 <div className="space-y-3">
-                  <InfoRow icon={<Hash />} label="Ref No." value={`#${ticket.id.toUpperCase()}`} mono />
-                  <InfoRow icon={<User />} label="Booked by" value={currentUser?.name ?? "—"} />
-                  <InfoRow icon={<Calendar />} label="Book Date" value={new Date(ticket.bookingTimestamp).toLocaleDateString()} />
-                  <InfoRow icon={<Ticket />} label="Quantity" value={`${ticket.quantity} Ticket${ticket.quantity > 1 ? "s" : ""}`} />
+                  <InfoRow
+                    icon={<Hash />}
+                    label="Ref No."
+                    value={`#${ticket.id.toUpperCase()}`}
+                    mono
+                  />
+                  <InfoRow icon={<User />} label="Booked by" value={currentUser?.name ?? '—'} />
+                  <InfoRow
+                    icon={<Calendar />}
+                    label="Book Date"
+                    value={new Date(ticket.bookingTimestamp).toLocaleDateString()}
+                  />
+                  <InfoRow
+                    icon={<Ticket />}
+                    label="Quantity"
+                    value={`${ticket.quantity} Ticket${ticket.quantity > 1 ? 's' : ''}`}
+                  />
                 </div>
               </div>
             </div>
@@ -166,10 +215,14 @@ export function TicketDetailPage() {
 
             {/* Pricing Summary */}
             <div>
-              <p className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mb-4">Payment Summary</p>
+              <p className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest mb-4">
+                Payment Summary
+              </p>
               <div className="space-y-2.5">
                 <div className="flex justify-between text-xs font-medium text-neutral-500">
-                  <span>{ticket.seatCategory} × {ticket.quantity}</span>
+                  <span>
+                    {ticket.seatCategory} × {ticket.quantity}
+                  </span>
                   <span className="text-neutral-900">{formatIDR(ticket.totalPrice)}</span>
                 </div>
                 <div className="flex justify-between text-xs font-medium text-neutral-500">
@@ -177,23 +230,27 @@ export function TicketDetailPage() {
                   <span className="text-neutral-900">{formatIDR(pricePerTicket)}</span>
                 </div>
                 <div className="flex justify-between items-end pt-4 border-t border-neutral-200 mt-2">
-                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Total Paid</span>
-                  <span className="text-3xl font-bold text-neutral-900 tracking-tight">{formatIDR(ticket.totalPrice)}</span>
+                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">
+                    Total Paid
+                  </span>
+                  <span className="text-3xl font-bold text-neutral-900 tracking-tight">
+                    {formatIDR(ticket.totalPrice)}
+                  </span>
                 </div>
               </div>
             </div>
-
           </div>
 
           {/* TICKET STUB FOOTER */}
           <div className="relative border-t-2 border-dashed border-neutral-200 px-6 sm:px-8 py-5 bg-neutral-50 flex items-center justify-between">
-
             <div className="absolute -left-3 top-0 -translate-y-1/2 w-6 h-6 rounded-full bg-neutral-50 border-r border-b border-neutral-200" />
             <div className="absolute -right-3 top-0 -translate-y-1/2 w-6 h-6 rounded-full bg-neutral-50 border-l border-b border-neutral-200" />
 
             <div className="flex items-center gap-2.5 text-neutral-500">
               <CreditCard className="w-4 h-4" />
-              <span className="text-[9px] font-bold uppercase tracking-widest">Paid via {ticket.paymentMethod}</span>
+              <span className="text-[9px] font-bold uppercase tracking-widest">
+                Paid via {ticket.paymentMethod}
+              </span>
             </div>
 
             {/* Barcode */}
@@ -225,7 +282,7 @@ export function TicketDetailPage() {
           >
             Back to Tickets
           </Link>
-          {concert.status === "active" && (
+          {concert.status === 'active' && (
             <Link
               to={`/concerts/${concert.id}`}
               className="flex-1 py-3.5 text-center text-white rounded-xl bg-neutral-900 hover:bg-neutral-800 transition-colors text-sm font-bold flex items-center justify-center gap-2"
@@ -234,22 +291,35 @@ export function TicketDetailPage() {
             </Link>
           )}
         </motion.div>
-
       </div>
     </PageTransition>
   );
 }
 
 // Info Row Component
-function InfoRow({ icon, label, value, mono = false }: { icon: ReactNode; label: string; value: string; mono?: boolean }) {
+function InfoRow({
+  icon,
+  label,
+  value,
+  mono = false,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
   return (
     <div className="flex items-center gap-3">
       <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-neutral-400 bg-neutral-100 rounded">
         <div className="scale-75">{icon}</div>
       </div>
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="text-[8px] text-neutral-500 font-bold uppercase tracking-widest">{label}</span>
-        <span className={`text-xs text-neutral-900 font-bold truncate ${mono ? "font-mono tracking-widest" : ""}`}>
+        <span className="text-[8px] text-neutral-500 font-bold uppercase tracking-widest">
+          {label}
+        </span>
+        <span
+          className={`text-xs text-neutral-900 font-bold truncate ${mono ? 'font-mono tracking-widest' : ''}`}
+        >
           {value}
         </span>
       </div>
