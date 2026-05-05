@@ -9,7 +9,6 @@ import {
   Compass,
   X,
   ChevronDown,
-  Music2,
   Home,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -92,10 +91,15 @@ export function Navbar() {
             <Link
               to={isLoggedIn ? '/' : '/'}
               className={cn(
-                'font-sans text-2xl font-semibold tracking-tight transition-colors',
+                'font-sans text-2xl font-semibold tracking-tight transition-colors flex items-center gap-3',
                 isOnDarkBg ? 'text-white' : 'text-gray-900'
               )}
             >
+              <img
+                src="/favicon-32x32.png"
+                alt="ConcertHub"
+                className="w-8 h-8 object-contain rounded-lg"
+              />
               ConcertHub
             </Link>
 
@@ -247,9 +251,11 @@ export function Navbar() {
                 to={isLoggedIn ? '/' : '/'}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-white/50 transition-colors"
               >
-                <div className="w-6 h-6 rounded-md bg-neutral-900 flex items-center justify-center">
-                  <Music2 className="w-3.5 h-3.5 text-white" />
-                </div>
+                <img
+                  src="/favicon-32x32.png"
+                  alt="ConcertHub"
+                  className="w-6 h-6 object-contain rounded-md"
+                />
                 <span className="font-sans text-sm font-semibold tracking-tight text-gray-900">
                   ConcertHub
                 </span>
@@ -489,9 +495,11 @@ function MobileNavbar({
           className="pointer-events-auto bg-white/90 backdrop-blur-xl border border-gray-200/50 px-4 py-2.5 rounded-full shadow-lg flex items-center gap-4"
         >
           <Link to={isLoggedIn ? '/explore' : '/'} className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-neutral-900 flex items-center justify-center">
-              <Music2 className="w-3.5 h-3.5 text-white" />
-            </div>
+            <img
+              src="/favicon-32x32.png"
+              alt="ConcertHub"
+              className="w-6 h-6 object-contain rounded-md"
+            />
             <span className="font-sans text-lg font-semibold tracking-tight text-gray-900">
               ConcertHub
             </span>
@@ -540,9 +548,11 @@ function MobileNavbar({
                       {currentUser?.name.charAt(0).toUpperCase()}
                     </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-lg bg-neutral-900 flex items-center justify-center">
-                      <Music2 className="w-5 h-5 text-white" />
-                    </div>
+                    <img
+                      src="/favicon-32x32.png"
+                      alt="ConcertHub"
+                      className="w-10 h-10 object-contain rounded-lg"
+                    />
                   )}
                   <div>
                     <span className="font-sans text-lg font-semibold tracking-tight text-gray-900 block">

@@ -1,25 +1,25 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router";
-import { useAuth } from "../context/AuthContext";
-import { Mail, Lock, AlertCircle, Loader2, Ticket, X, ArrowLeft, CheckCircle } from "lucide-react";
-import { PageTransition } from "../components/PageTransition";
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { useAuth } from '../context/AuthContext';
+import { Mail, Lock, AlertCircle, Loader2, X, ArrowLeft, CheckCircle } from 'lucide-react';
+import { PageTransition } from '../components/PageTransition';
 
 export function LoginPage() {
   const { login, resetPassword } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
-  
+
   // Forgot password modal state
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotEmail, setForgotEmail] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotSuccess, setForgotSuccess] = useState(false);
-  const [forgotError, setForgotError] = useState("");
+  const [forgotError, setForgotError] = useState('');
 
   useEffect(() => {
     setMounted(true);
@@ -27,55 +27,55 @@ export function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+    setError('');
     setIsLoading(true);
 
     const result = await login(email, password, rememberMe);
     if (result.success) {
-      navigate("/explore");
+      navigate('/explore');
     } else {
-      setError(result.message || "Failed to login");
+      setError(result.message || 'Failed to login');
       setIsLoading(false);
     }
   };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    setForgotError("");
+    setForgotError('');
     setForgotLoading(true);
 
     const result = await resetPassword(forgotEmail);
     if (result.success) {
       setForgotSuccess(true);
     } else {
-      setForgotError(result.message || "Failed to send reset email");
+      setForgotError(result.message || 'Failed to send reset email');
     }
     setForgotLoading(false);
   };
 
   const closeForgotModal = () => {
     setShowForgotModal(false);
-    setForgotEmail("");
+    setForgotEmail('');
     setForgotSuccess(false);
-    setForgotError("");
+    setForgotError('');
   };
 
   return (
     <PageTransition className="min-h-screen flex">
       {/* Left Side - Form */}
-      <div 
+      <div
         className={`w-full lg:w-1/2 min-h-screen flex flex-col justify-between bg-white p-6 sm:p-10 lg:p-16 transition-all duration-700 ease-out ${
-          mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
         }`}
       >
         {/* Back to Home */}
-        <div 
+        <div
           className={`transition-all duration-700 delay-100 ease-out ${
-            mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+            mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
-          <Link 
-            to="/" 
+          <Link
+            to="/"
             className="inline-flex items-center gap-2 text-gray-500 hover:text-black transition-colors duration-300 group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -86,23 +86,23 @@ export function LoginPage() {
         {/* Form Container */}
         <div className="flex-1 flex flex-col justify-center max-w-md mx-auto w-full py-12">
           {/* Header with Logo Inline */}
-          <div 
+          <div
             className={`mb-10 transition-all duration-700 delay-200 ease-out ${
-              mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
             }`}
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-black rounded-xl flex items-center justify-center">
-                <Ticket className="w-6 h-6 text-white" />
-              </div>
+              <img
+                src="/favicon-32x32.png"
+                alt="ConcertHub"
+                className="w-12 h-12 object-contain rounded-xl"
+              />
               <span className="text-2xl font-bold text-black tracking-tight">ConcertHub</span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-bold text-black mb-3 tracking-tight">
               Welcome back!
             </h1>
-            <p className="text-gray-500 text-lg">
-              Your concerts, your tickets, all in one place
-            </p>
+            <p className="text-gray-500 text-lg">Your concerts, your tickets, all in one place</p>
           </div>
 
           {/* Error Message */}
@@ -114,9 +114,9 @@ export function LoginPage() {
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div 
+            <div
               className={`space-y-1.5 transition-all duration-700 delay-300 ease-out ${
-                mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
               }`}
             >
               <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
@@ -128,16 +128,16 @@ export function LoginPage() {
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={e => setEmail(e.target.value)}
                   className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl outline-none focus:border-black focus:ring-2 focus:ring-black/5 transition-all duration-300 font-medium text-black placeholder:text-gray-400"
                   placeholder="you@example.com"
                 />
               </div>
             </div>
 
-            <div 
+            <div
               className={`space-y-1.5 transition-all duration-700 delay-400 ease-out ${
-                mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
               }`}
             >
               <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
@@ -149,23 +149,23 @@ export function LoginPage() {
                   type="password"
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={e => setPassword(e.target.value)}
                   className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl outline-none focus:border-black focus:ring-2 focus:ring-black/5 transition-all duration-300 font-medium text-black placeholder:text-gray-400"
                   placeholder="Enter your password"
                 />
               </div>
             </div>
 
-            <div 
+            <div
               className={`flex items-center justify-between transition-all duration-700 delay-500 ease-out ${
-                mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
               }`}
             >
               <label className="flex items-center gap-2 cursor-pointer group">
                 <input
                   type="checkbox"
                   checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
+                  onChange={e => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded border-gray-300 text-black focus:ring-black cursor-pointer"
                 />
                 <span className="text-sm text-gray-600 group-hover:text-black transition-colors">
@@ -185,26 +185,22 @@ export function LoginPage() {
               type="submit"
               disabled={isLoading}
               className={`w-full py-4 bg-black text-white rounded-full font-semibold hover:scale-[1.02] hover:shadow-xl hover:shadow-black/20 active:scale-[0.98] transition-all duration-300 flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${
-                mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+                mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
               }`}
               style={{ transitionDelay: mounted ? '600ms' : '0ms' }}
             >
-              {isLoading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                "Sign in"
-              )}
+              {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Sign in'}
             </button>
           </form>
 
           {/* Sign Up Link */}
-          <p 
+          <p
             className={`text-center text-sm text-gray-500 mt-8 font-medium transition-all duration-700 ease-out ${
-              mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
             }`}
             style={{ transitionDelay: mounted ? '700ms' : '0ms' }}
           >
-            Don&apos;t have an account?{" "}
+            Don&apos;t have an account?{' '}
             <Link
               to="/register"
               className="text-black font-semibold hover:underline underline-offset-4"
@@ -217,14 +213,14 @@ export function LoginPage() {
 
       {/* Right Side - Artistic Image */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-black">
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center"
           style={{
             backgroundImage: `url('https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=2070&auto=format&fit=crop')`,
           }}
         />
-        
-        <div 
+
+        <div
           className="absolute inset-0 opacity-40 mix-blend-overlay"
           style={{
             backgroundImage: `radial-gradient(circle at center, white 1px, transparent 1px)`,
@@ -234,8 +230,8 @@ export function LoginPage() {
 
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
-        
-        <div 
+
+        <div
           className="absolute inset-0 opacity-20"
           style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
@@ -243,22 +239,20 @@ export function LoginPage() {
         />
 
         <div className="absolute inset-0 flex flex-col justify-end p-16">
-          <div 
+          <div
             className={`transition-all duration-1000 delay-500 ease-out ${
-              mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+              mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
             <blockquote className="text-white text-2xl font-medium leading-relaxed mb-6 max-w-md">
               &ldquo;Music is the universal language of mankind.&rdquo;
             </blockquote>
-            <cite className="text-white/60 text-sm not-italic">
-              — Henry Wadsworth Longfellow
-            </cite>
+            <cite className="text-white/60 text-sm not-italic">— Henry Wadsworth Longfellow</cite>
           </div>
 
-          <div 
+          <div
             className={`flex gap-12 mt-12 pt-8 border-t border-white/10 transition-all duration-1000 delay-700 ease-out ${
-              mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+              mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
             <div>
@@ -283,9 +277,9 @@ export function LoginPage() {
       {/* Forgot Password Modal */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div 
+          <div
             className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 relative"
-            onClick={(e) => e.stopPropagation()}
+            onClick={e => e.stopPropagation()}
           >
             <button
               onClick={closeForgotModal}
@@ -321,7 +315,7 @@ export function LoginPage() {
                       type="email"
                       required
                       value={forgotEmail}
-                      onChange={(e) => setForgotEmail(e.target.value)}
+                      onChange={e => setForgotEmail(e.target.value)}
                       className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl outline-none focus:border-black focus:ring-2 focus:ring-black/5 transition-all duration-300 font-medium text-black placeholder:text-gray-400"
                       placeholder="you@example.com"
                     />
@@ -335,7 +329,7 @@ export function LoginPage() {
                     {forgotLoading ? (
                       <Loader2 className="w-5 h-5 animate-spin" />
                     ) : (
-                      "Send Reset Link"
+                      'Send Reset Link'
                     )}
                   </button>
                 </form>

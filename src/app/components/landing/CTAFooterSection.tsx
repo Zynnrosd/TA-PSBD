@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { ArrowRight, Music2, Twitter, Instagram, Linkedin, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, Twitter, Instagram, Linkedin, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 
 export function CTAFooterSection() {
@@ -73,9 +73,11 @@ export function CTAFooterSection() {
             {/* Logo + Newsletter */}
             <div className="lg:col-span-5">
               <Link to="/" className="inline-flex items-center gap-2.5 mb-6">
-                <div className="w-8 h-8 rounded-lg bg-neutral-900 flex items-center justify-center">
-                  <Music2 className="w-4 h-4 text-white" />
-                </div>
+                <img
+                  src="/favicon-32x32.png"
+                  alt="ConcertHub"
+                  className="w-8 h-8 object-contain rounded-lg"
+                />
                 <span className="text-xl font-bold text-neutral-900 tracking-tight">
                   ConcertHub
                 </span>
