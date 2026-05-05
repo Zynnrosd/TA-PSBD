@@ -95,7 +95,7 @@ export function RegisterPage() {
               >
                 <div className="flex items-center gap-3 mb-6">
                   <img
-                    src="/favicon-32x32.png"
+                    src="/android-chrome-512x512.png"
                     alt="ConcertHub"
                     className="w-12 h-12 object-contain rounded-xl"
                   />

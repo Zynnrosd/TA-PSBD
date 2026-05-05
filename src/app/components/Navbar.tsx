@@ -96,7 +96,7 @@ export function Navbar() {
               )}
             >
               <img
-                src="/favicon-32x32.png"
+                src="/android-chrome-512x512.png"
                 alt="ConcertHub"
                 className="w-8 h-8 object-contain rounded-lg"
               />
@@ -218,12 +218,6 @@ export function Navbar() {
             ) : (
               <div className="flex items-center gap-3">
                 <Link
-                  to="/login"
-                  className="px-6 py-2.5 rounded-full bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors"
-                >
-                  Sign in
-                </Link>
-                <Link
                   to="/register"
                   className="px-6 py-2.5 rounded-full bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors"
                 >
@@ -252,7 +246,7 @@ export function Navbar() {
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-white/50 transition-colors"
               >
                 <img
-                  src="/favicon-32x32.png"
+                  src="/android-chrome-512x512.png"
                   alt="ConcertHub"
                   className="w-6 h-6 object-contain rounded-md"
                 />
@@ -366,17 +360,6 @@ export function Navbar() {
                 </div>
               ) : (
                 <div className="flex items-center gap-1">
-                  <Link
-                    to="/login"
-                    className={cn(
-                      'px-3 py-2 rounded-full text-sm font-medium transition-colors',
-                      isOnDarkBg
-                        ? 'text-white/80 hover:text-white hover:bg-white/10'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-white/40'
-                    )}
-                  >
-                    Sign in
-                  </Link>
                   <Link
                     to="/register"
                     className="px-4 py-2 rounded-full text-sm font-medium bg-black text-white hover:bg-gray-800 transition-colors"
@@ -496,7 +479,7 @@ function MobileNavbar({
         >
           <Link to={isLoggedIn ? '/explore' : '/'} className="flex items-center gap-2">
             <img
-              src="/favicon-32x32.png"
+              src="/android-chrome-512x512.png"
               alt="ConcertHub"
               className="w-6 h-6 object-contain rounded-md"
             />
@@ -549,7 +532,7 @@ function MobileNavbar({
                     </div>
                   ) : (
                     <img
-                      src="/favicon-32x32.png"
+                      src="/android-chrome-512x512.png"
                       alt="ConcertHub"
                       className="w-10 h-10 object-contain rounded-lg"
                     />
@@ -652,13 +635,6 @@ function MobileNavbar({
                         className="block w-full py-4 px-6 bg-black text-white text-center text-lg font-medium rounded-full hover:bg-gray-800 transition-colors"
                       >
                         Get started
-                      </Link>
-                      <Link
-                        to="/login"
-                        onClick={onClose}
-                        className="block w-full py-4 px-6 border border-gray-300 text-gray-900 text-center text-lg font-medium rounded-full hover:bg-gray-50 transition-colors"
-                      >
-                        Sign in
                       </Link>
                     </>
                   ) : (

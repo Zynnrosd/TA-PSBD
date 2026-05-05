@@ -1,36 +1,44 @@
-import { Navbar } from "../components/Navbar";
-import { HeroSection } from "../components/landing/HeroSection";
-import { AboutSection } from "../components/landing/AboutSection";
-import { ConcertsSection } from "../components/landing/ConcertsSection";
-import { CTAFooterSection } from "../components/landing/CTAFooterSection";
-import { useData } from "../context/DataContext";
+import { Navbar } from '../components/Navbar';
+import { HeroSection } from '../components/landing/HeroSection';
+// import { StatsSection } from '../components/landing/StatsSection';
+// import { AboutSection } from '../components/landing/AboutSection';
+import { FeaturesSection } from '../components/landing/FeaturesSection';
+import { BenefitsSection } from '../components/landing/BenefitsSection';
+// import { PartnersSection } from '../components/landing/PartnersSection';
+import { TestimonialsSection } from '../components/landing/TestimonialsSection';
+import { CTAFooterSection } from '../components/landing/CTAFooterSection';
+import { useData } from '../context/DataContext';
 
 export function LandingPage() {
   const { concerts } = useData();
-  const visibleConcerts = concerts.filter(c => c.status !== "archived");
-  const newConcerts = visibleConcerts.slice(0, 8);
-  const featuredConcerts = visibleConcerts.slice(8, 12);
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-neutral-900 font-sans">
       {/* Unified Navbar - Floating pill style */}
       <Navbar />
-      
-      {/* Hero Section - Auto-rotating carousel with concerts from DB */}
+
+      {/* Hero Section - Finguard style with floating vinyls & tickets */}
       <HeroSection concerts={concerts} />
-      
-      {/* About Section - Vinyl record visual */}
-      <AboutSection />
-      
-      {/* New Concerts Section - Album grid style */}
-      <ConcertsSection concerts={newConcerts} title="new concerts" />
-      
-      {/* Featured Concerts Section */}
-      {featuredConcerts.length > 0 && (
-        <ConcertsSection concerts={featuredConcerts} title="featured" />
-      )}
-      
-      {/* CTA Banner + Footer with Newsletter */}
+
+      {/* Stats Section - 3 stat cards (500K+, 98%, 100+) */}
+      {/* <StatsSection /> */}
+
+      {/* About Section - Vinyl record with scroll-triggered rotation */}
+      {/* <AboutSection /> */}
+
+      {/* Features Section - 4 numbered features with ticket mockup */}
+      <FeaturesSection />
+
+      {/* Benefits Section - Vinyl stack with benefits list */}
+      <BenefitsSection />
+
+      {/* Partners Section - Bento grid with placeholder logos */}
+      {/* <PartnersSection /> */}
+
+      {/* Testimonials Section - Quote carousel */}
+      <TestimonialsSection />
+
+      {/* CTA Banner + Footer with 3D typography */}
       <CTAFooterSection />
     </div>
   );
