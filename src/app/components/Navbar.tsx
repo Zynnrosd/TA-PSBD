@@ -81,7 +81,7 @@ export function Navbar() {
       <AnimatePresence>
         {!isScrolled && (
           <motion.header
-            className="fixed top-0 left-0 right-0 z-40 hidden md:flex items-center justify-between px-28 py-6 bg-transparent"
+            className="fixed top-0 left-0 right-0 z-40 hidden lg:flex items-center justify-between px-6 lg:px-12 xl:px-20 2xl:px-28 py-6 bg-transparent"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -233,7 +233,7 @@ export function Navbar() {
       <AnimatePresence>
         {isScrolled && (
           <motion.header
-            className="fixed top-6 left-0 right-0 z-50 hidden md:flex justify-center pointer-events-none"
+            className="fixed top-4 left-0 right-0 z-50 hidden lg:flex justify-center pointer-events-none"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -470,14 +470,14 @@ function MobileNavbar({
   return (
     <>
       {/* Mobile Header - Always Floating Pill */}
-      <header className="fixed top-4 left-0 right-0 z-50 flex justify-center md:hidden pointer-events-none">
+      <header className="fixed top-4 left-0 right-0 z-50 flex justify-center lg:hidden pointer-events-none">
         <motion.div
           initial={{ opacity: 0, y: -20, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="pointer-events-auto bg-white/90 backdrop-blur-xl border border-gray-200/50 px-4 py-2.5 rounded-full shadow-lg flex items-center gap-4"
         >
-          <Link to={isLoggedIn ? '/explore' : '/'} className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
             <img
               src="/android-chrome-512x512.png"
               alt="ConcertHub"
@@ -507,7 +507,7 @@ function MobileNavbar({
           <>
             {/* Backdrop */}
             <motion.div
-              className="fixed inset-0 z-60 bg-black/50 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-60 bg-black/50 backdrop-blur-sm lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -517,7 +517,7 @@ function MobileNavbar({
 
             {/* Menu Panel */}
             <motion.div
-              className="fixed top-0 right-0 z-70 h-full w-[85%] max-w-sm bg-white shadow-2xl md:hidden"
+              className="fixed top-0 right-0 z-70 h-full w-[85%] max-w-sm bg-white shadow-2xl lg:hidden"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}

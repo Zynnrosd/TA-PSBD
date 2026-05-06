@@ -25,6 +25,7 @@ import {
   Pie,
   Cell,
 } from 'recharts';
+import { formatIDR } from '../utils/format';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -180,15 +181,6 @@ export function AdminDashboard() {
       .slice(0, 3);
   }, [concerts, tickets]);
 
-  // Custom tooltip formatter
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0,
-    }).format(value);
-  };
-
   // Loading state
   if (loadingData || loadingUsers) {
     return (
@@ -227,7 +219,7 @@ export function AdminDashboard() {
       >
         <StatCard
           title="Total Revenue"
-          value={formatCurrency(revenueStats.totalRevenue)}
+          value={formatIDR(revenueStats.totalRevenue)}
           subtitle="Gross revenue from all events"
           icon={DollarSign}
         />
@@ -363,10 +355,10 @@ export function AdminDashboard() {
                     tick={{ fontSize: 10, fill: '#737373' }}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={value => `$${(value / 1000).toFixed(0)}k`}
+                    tickFormatter={value => formatIDR(value)}
                   />
                   <Tooltip
-                    formatter={(value: number) => [formatCurrency(value), 'Revenue']}
+                    formatter={(value: number) => [formatIDR(value), 'Revenue']}
                     contentStyle={{
                       backgroundColor: 'white',
                       border: '1px solid #E5E5E5',
@@ -453,7 +445,7 @@ export function AdminDashboard() {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value: number, name: string) => [formatCurrency(value), name]}
+                    formatter={(value: number, name: string) => [formatIDR(value), name]}
                     contentStyle={{
                       backgroundColor: 'white',
                       border: '1px solid #E5E5E5',

@@ -9,7 +9,7 @@ export function CTAFooterSection() {
     <section className="bg-[#0A0A0A]">
       {/* CTA Banner */}
       <div className="relative overflow-hidden border-t border-neutral-800">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 py-20 lg:py-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-16">
             {/* Left Content */}
             <motion.div
@@ -65,7 +65,7 @@ export function CTAFooterSection() {
           className="text-center"
         >
           <h2
-            className="text-[12vw] lg:text-[14vw] font-bold tracking-tighter leading-none select-none"
+            className="text-[12vw] sm:text-[10vw] lg:text-[14vw] font-bold tracking-tighter leading-none select-none"
             style={{
               color: 'transparent',
               WebkitTextStroke: '2px #262626',
@@ -79,7 +79,7 @@ export function CTAFooterSection() {
 
       {/* Footer */}
       <footer className="border-t border-neutral-800">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 pt-16 pb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
           {/* Main Footer Content */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
             {/* Logo + Description */}
@@ -122,7 +122,7 @@ export function CTAFooterSection() {
 
             {/* Navigation Columns */}
             <div className="lg:col-span-7">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 lg:gap-12">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
                 {/* Platform Links */}
                 <div>
                   <h3 className="text-white font-semibold mb-5 text-sm">Platform</h3>

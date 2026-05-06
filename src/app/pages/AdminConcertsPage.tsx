@@ -25,7 +25,7 @@ import {
 import { useData, Concert } from '../context/DataContext';
 import { StatusBadge } from '../components/StatusBadge';
 import { PageTransition } from '../components/PageTransition';
-import { formatIDR } from '../utils/format';
+import { formatIDR, formatNumberWithSeparator, parseIDRInput } from '../utils/format';
 
 type FilterStatus = 'all' | 'active' | 'archived' | 'sold_out';
 
@@ -142,6 +142,11 @@ export function AdminConcertsPage() {
 
   const handleField = (field: keyof typeof EMPTY_FORM, value: string) => {
     setForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handlePriceInput = (value: string) => {
+    const numericValue = parseIDRInput(value);
+    handleField('price', numericValue ? String(numericValue) : '');
   };
 
   return (
@@ -386,12 +391,10 @@ export function AdminConcertsPage() {
                 </div>
                 <Field label="Base Price (IDR)" icon={<DollarSign className="w-3 h-3" />} required>
                   <input
-                    type="number"
-                    value={form.price}
-                    onChange={e => handleField('price', e.target.value)}
+                    inputMode="numeric"
+                    value={formatNumberWithSeparator(parseInt(form.price, 10) || 0)}
+                    onChange={e => handlePriceInput(e.target.value)}
                     required
-                    min="0"
-                    step="1"
                     placeholder="e.g., 150000"
                     className={INPUT_CLASS}
                   />

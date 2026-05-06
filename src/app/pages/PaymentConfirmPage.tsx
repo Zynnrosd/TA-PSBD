@@ -236,7 +236,7 @@ export function PaymentConfirmPage() {
         <div className="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_70%_80%,rgba(0,0,0,0.02)_0%,transparent_50%)]" />
       </div>
 
-      <div className="relative z-10 max-w-2xl mx-auto w-full px-4 sm:px-6 pt-8">
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8">
         {/* Top Navigation & Timer */}
         <div className="flex items-center justify-between mb-8">
           <button

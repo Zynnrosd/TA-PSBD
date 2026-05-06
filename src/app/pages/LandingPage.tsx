@@ -13,7 +13,7 @@ export function LandingPage() {
   const { concerts } = useData();
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-neutral-900 font-sans">
+    <div className="min-h-screen bg-[#FAFAFA] text-neutral-900 font-sans overflow-x-hidden">
       {/* Unified Navbar - Floating pill style */}
       <Navbar />
 

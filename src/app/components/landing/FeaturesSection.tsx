@@ -31,7 +31,7 @@ const features = [
 export function FeaturesSection() {
   return (
     <section className="py-16 lg:py-24 bg-[#FAFAFA]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-20 mb-16">
           <motion.div
@@ -167,15 +167,6 @@ export function FeaturesSection() {
                   </div>
                 ))}
               </div>
-
-              {/* Decorative Elements */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-                className="absolute -top-4 -right-4 w-12 h-12 rounded-full border-2 border-neutral-200 flex items-center justify-center"
-              >
-                <div className="w-3 h-3 rounded-full bg-neutral-900" />
-              </motion.div>
             </div>
 
             {/* Background Glow */}

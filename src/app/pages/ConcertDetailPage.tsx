@@ -17,6 +17,7 @@ import {
 import { useData } from '../context/DataContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { PageTransition } from '../components/PageTransition';
+import { formatIDR } from '../utils/format';
 
 export function ConcertDetailPage() {
   const { id } = useParams();
@@ -35,7 +36,7 @@ export function ConcertDetailPage() {
 
   return (
     <PageTransition className="relative min-h-screen bg-neutral-50 overflow-x-hidden flex flex-col">
-      <div className="relative z-10 flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 pb-32">
+      <div className="relative z-10 flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 pb-32">
         {/* Top Navigation */}
         <motion.div
           initial={{ opacity: 0, y: -12 }}
@@ -157,7 +158,7 @@ export function ConcertDetailPage() {
                   Starting From
                 </h3>
                 <p className="text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight">
-                  ${concert.price.toFixed(2)}
+                  {formatIDR(concert.price)}
                 </p>
               </div>
 

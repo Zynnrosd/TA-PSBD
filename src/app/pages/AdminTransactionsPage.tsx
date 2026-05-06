@@ -20,6 +20,7 @@ export function AdminTransactionsPage() {
   const { tickets, concerts, users, loadingData, loadingUsers, fetchUsers } = useData();
   const [filterConcert, setFilterConcert] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [receiptTicketId, setReceiptTicketId] = useState<string | null>(null);
 
   // Fetch users on mount
   useEffect(() => {
@@ -83,6 +84,14 @@ export function AdminTransactionsPage() {
       </div>
     );
   }
+
+  const receiptTicket = receiptTicketId
+    ? tickets.find(ticket => ticket.id === receiptTicketId)
+    : undefined;
+  const receiptConcert = receiptTicket
+    ? concerts.find((concert: Concert) => concert.id === receiptTicket.concertId)
+    : undefined;
+  const receiptUser = receiptTicket ? getUserById(receiptTicket.userId) : undefined;
 
   return (
     <div className="space-y-6">
@@ -224,7 +233,10 @@ export function AdminTransactionsPage() {
                       <StatusBadge status={ticket.status} />
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button className="p-2 bg-neutral-50 text-neutral-400 border border-neutral-100 hover:bg-neutral-900 hover:text-white transition-all duration-200 rounded-lg">
+                      <button
+                        onClick={() => setReceiptTicketId(ticket.id)}
+                        className="p-2 bg-neutral-50 text-neutral-400 border border-neutral-100 hover:bg-neutral-900 hover:text-white transition-all duration-200 rounded-lg"
+                      >
                         <ArrowUpRight className="w-4 h-4" />
                       </button>
                     </td>
@@ -244,6 +256,96 @@ export function AdminTransactionsPage() {
           )}
         </div>
       </div>
+
+      {receiptTicket && receiptConcert && receiptUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/40 backdrop-blur-sm"
+          onClick={e => e.target === e.currentTarget && setReceiptTicketId(null)}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            className="w-full max-w-2xl bg-white border border-neutral-200 rounded-lg shadow-xl overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100 bg-neutral-50">
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-neutral-400">Receipt</p>
+                <h2 className="text-base font-medium text-neutral-900">
+                  Order #{receiptTicket.id.toUpperCase().slice(0, 8)}
+                </h2>
+              </div>
+              <button
+                onClick={() => setReceiptTicketId(null)}
+                className="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-neutral-900 hover:bg-white border border-transparent rounded-lg"
+              >
+                <span className="text-lg">×</span>
+              </button>
+            </div>
+            <div className="p-6 space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ReceiptBlock label="Customer">
+                  <p className="text-sm font-medium text-neutral-900">{receiptUser.name}</p>
+                  <p className="text-xs text-neutral-500">{receiptUser.email}</p>
+                </ReceiptBlock>
+                <ReceiptBlock label="Order Info">
+                  <p className="text-sm font-medium text-neutral-900">{receiptTicket.id}</p>
+                  <p className="text-xs text-neutral-500">
+                    {new Date(receiptTicket.bookingTimestamp).toLocaleString('id-ID')}
+                  </p>
+                </ReceiptBlock>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ReceiptBlock label="Event">
+                  <p className="text-sm font-medium text-neutral-900">{receiptConcert.title}</p>
+                  <p className="text-xs text-neutral-500">
+                    {receiptConcert.venue}, {receiptConcert.city}
+                  </p>
+                </ReceiptBlock>
+                <ReceiptBlock label="Schedule">
+                  <p className="text-sm font-medium text-neutral-900">
+                    {receiptConcert.date} · {receiptConcert.time}
+                  </p>
+                  <p className="text-xs text-neutral-500">{receiptConcert.genre}</p>
+                </ReceiptBlock>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ReceiptBlock label="Ticket Details">
+                  <div className="flex items-center gap-2 text-sm text-neutral-900">
+                    <span className="font-medium">{receiptTicket.seatCategory}</span>
+                    <span className="text-xs text-neutral-400">x</span>
+                    <span className="font-medium">{receiptTicket.quantity}</span>
+                  </div>
+                  <p className="text-xs text-neutral-500">
+                    Payment: {receiptTicket.paymentMethod || 'Manual'}
+                  </p>
+                </ReceiptBlock>
+                <ReceiptBlock label="Status">
+                  <StatusBadge status={receiptTicket.status} />
+                  <p className="text-xs text-neutral-500 mt-2">Tracking in real-time</p>
+                </ReceiptBlock>
+              </div>
+
+              <div className="border-t border-neutral-100 pt-4">
+                <div className="flex items-center justify-between text-sm text-neutral-600">
+                  <span>Subtotal</span>
+                  <span>{formatIDR(receiptTicket.totalPrice)}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm text-neutral-600 mt-2">
+                  <span>Service Fee</span>
+                  <span>{formatIDR(0)}</span>
+                </div>
+                <div className="flex items-center justify-between text-base font-medium text-neutral-900 mt-4">
+                  <span>Total Paid</span>
+                  <span>{formatIDR(receiptTicket.totalPrice)}</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
@@ -278,6 +380,15 @@ function StatMiniCard({
         </p>
         <p className="text-xl font-medium text-neutral-900 tracking-tight">{value}</p>
       </div>
+    </div>
+  );
+}
+
+function ReceiptBlock({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="border border-neutral-100 rounded-lg p-4 bg-neutral-50/60">
+      <p className="text-[10px] uppercase tracking-wider text-neutral-400 mb-2">{label}</p>
+      {children}
     </div>
   );
 }

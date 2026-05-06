@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, ArrowLeft } from "lucide-react";
-import { Link } from "react-router";
-import { Concert } from "../../context/DataContext";
+import { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router';
+import { Concert } from '../../context/DataContext';
 
 interface HeroSectionProps {
   concerts: Concert[];
@@ -11,25 +11,27 @@ interface HeroSectionProps {
 export function HeroSection({ concerts }: HeroSectionProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  
+
   // Get top 5 active concerts sorted by date
   const featuredConcerts = concerts
-    .filter(c => c.status === "active")
+    .filter(c => c.status === 'active')
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 5);
 
   const nextSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % featuredConcerts.length);
+    setCurrentIndex(prev => (prev + 1) % featuredConcerts.length);
   }, [featuredConcerts.length]);
 
   const prevSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + featuredConcerts.length) % featuredConcerts.length);
+    setCurrentIndex(prev => (prev - 1 + featuredConcerts.length) % featuredConcerts.length);
   }, [featuredConcerts.length]);
 
   // Auto-rotate every 5 seconds
   useEffect(() => {
-    if (!isAutoPlaying || featuredConcerts.length <= 1) {return;}
-    
+    if (!isAutoPlaying || featuredConcerts.length <= 1) {
+      return;
+    }
+
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
   }, [isAutoPlaying, nextSlide, featuredConcerts.length]);
@@ -48,7 +50,7 @@ export function HeroSection({ concerts }: HeroSectionProps) {
   }
 
   return (
-    <section 
+    <section
       className="relative min-h-screen bg-neutral-900 overflow-hidden"
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
@@ -76,7 +78,7 @@ export function HeroSection({ concerts }: HeroSectionProps) {
 
       {/* Content */}
       <div className="relative z-10 min-h-screen flex items-end pb-24 lg:pb-32">
-        <div className="w-full max-w-7xl mx-auto px-6 lg:px-12">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-end">
             {/* Left: Concert Info */}
             <AnimatePresence mode="wait">
@@ -97,13 +99,13 @@ export function HeroSection({ concerts }: HeroSectionProps) {
                 >
                   {currentConcert.artist}
                 </motion.p>
-                
+
                 {/* Title */}
                 <motion.h1
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15 }}
-                  className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-semibold tracking-tighter leading-[0.9] text-white"
+                  className="text-4xl sm:text-5xl lg:text-7xl xl:text-8xl font-semibold tracking-tighter leading-[0.9] text-white"
                 >
                   {currentConcert.title}
                 </motion.h1>
@@ -116,10 +118,10 @@ export function HeroSection({ concerts }: HeroSectionProps) {
                   className="flex items-center gap-4 text-neutral-300"
                 >
                   <span className="text-base">
-                    {new Date(currentConcert.date).toLocaleDateString("en-US", {
-                      month: "long",
-                      day: "numeric",
-                      year: "numeric"
+                    {new Date(currentConcert.date).toLocaleDateString('en-US', {
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
                     })}
                   </span>
                   <span className="w-1 h-1 rounded-full bg-neutral-500" />
@@ -155,11 +157,11 @@ export function HeroSection({ concerts }: HeroSectionProps) {
               {/* Counter */}
               <div className="flex items-baseline gap-2 text-white">
                 <span className="text-4xl font-semibold tracking-tight">
-                  {String(currentIndex + 1).padStart(2, "0")}
+                  {String(currentIndex + 1).padStart(2, '0')}
                 </span>
                 <span className="text-lg text-neutral-500">/</span>
                 <span className="text-lg text-neutral-500">
-                  {String(featuredConcerts.length).padStart(2, "0")}
+                  {String(featuredConcerts.length).padStart(2, '0')}
                 </span>
               </div>
 
@@ -188,9 +190,9 @@ export function HeroSection({ concerts }: HeroSectionProps) {
                     key={index}
                     onClick={() => setCurrentIndex(index)}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
-                      index === currentIndex 
-                        ? "w-8 bg-white" 
-                        : "w-1.5 bg-white/30 hover:bg-white/50"
+                      index === currentIndex
+                        ? 'w-8 bg-white'
+                        : 'w-1.5 bg-white/30 hover:bg-white/50'
                     }`}
                     aria-label={`Go to slide ${index + 1}`}
                   />

@@ -380,6 +380,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
         console.error('Supabase RLS memblokir pemotongan kursi:', updateError);
       }
 
+      if (data && data[0]) {
+        const newBooking = data[0] as SupabaseBooking;
+        const newTicket: Ticket = {
+          id: newBooking.id,
+          concertId: newBooking.concert_id,
+          userId: newBooking.user_id,
+          seatCategory: newBooking.seat_category,
+          quantity: newBooking.quantity,
+          totalPrice: newBooking.total_price,
+          paymentMethod: newBooking.payment_method || '',
+          status: newBooking.status,
+          bookingTimestamp: newBooking.booking_timestamp,
+        };
+        setTickets(prev => [newTicket, ...prev]);
+      }
+
       return { success: true, ticketId: data?.[0]?.id };
     } catch (error: unknown) {
       console.error('Booking error:', error);
@@ -403,30 +419,31 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
       console.warn('Attempting to cancel booking:', ticketId);
 
-      // Delete booking from Supabase
-      const { data: deleteData, error: deleteError } = await supabase
+      // Update booking status to cancelled in Supabase
+      const { data: updateData, error: updateBookingError } = await supabase
         .from('bookings')
-        .delete()
+        .update({ status: 'cancelled' })
         .eq('id', ticketId)
+        .eq('status', 'pending')
         .select();
 
-      if (deleteError) {
-        console.error('Supabase delete error:', deleteError);
+      if (updateBookingError) {
+        console.error('Supabase update error:', updateBookingError);
         return {
           success: false,
-          message: `Failed to delete booking: ${deleteError.message}. This may be due to insufficient permissions (RLS policy).`,
+          message: `Failed to cancel booking: ${updateBookingError.message}. This may be due to insufficient permissions (RLS policy).`,
         };
       }
 
-      console.warn('Delete response:', deleteData);
+      console.warn('Update response:', updateData);
 
-      // Verify the delete actually worked by checking if any rows were deleted
-      if (!deleteData || deleteData.length === 0) {
-        console.error('No rows were deleted - RLS policy may be blocking the operation');
+      // Verify the update actually worked by checking if any rows were updated
+      if (!updateData || updateData.length === 0) {
+        console.error('No rows were updated - RLS policy may be blocking the operation');
         return {
           success: false,
           message:
-            'Booking could not be deleted. Please check if you have permission to cancel this booking or if it has already been processed.',
+            'Booking could not be cancelled. Please check if you have permission to cancel this booking or if it has already been processed.',
         };
       }
 
@@ -447,19 +464,31 @@ export function DataProvider({ children }: { children: ReactNode }) {
         // Still consider success since booking was deleted
       }
 
-      // Verify deletion by re-fetching data from Supabase
-      console.warn('Verifying deletion by fetching fresh data...');
-      await fetchAllData();
+      // Verify cancellation by checking the booking status in Supabase
+      console.warn('Verifying cancellation by fetching fresh data...');
+      const { data: verifyData, error: verifyError } = await supabase
+        .from('bookings')
+        .select('status')
+        .eq('id', ticketId)
+        .maybeSingle();
 
-      // Check if ticket still exists after refresh
-      const ticketStillExists = tickets.find(t => t.id === ticketId);
-      if (ticketStillExists) {
-        console.error('Ticket still exists after deletion and refresh!');
+      if (verifyError) {
+        console.error('Verification query failed:', verifyError);
         return {
           success: false,
-          message: 'Booking deletion was not persisted. Please try again or contact support.',
+          message: 'Failed to verify booking cancellation. Please try again or contact support.',
         };
       }
+
+      if (verifyData && verifyData.status !== 'cancelled') {
+        console.error('Ticket status was not updated after cancellation and refresh!');
+        return {
+          success: false,
+          message: 'Booking cancellation was not persisted. Please try again or contact support.',
+        };
+      }
+
+      await fetchAllData();
 
       console.warn('Booking successfully cancelled and verified');
       return { success: true };

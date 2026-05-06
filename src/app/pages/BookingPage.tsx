@@ -122,7 +122,7 @@ export function BookingPage() {
 
   return (
     <PageTransition className="relative min-h-screen bg-neutral-50 pb-32 text-neutral-900 overflow-x-hidden">
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <motion.button
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
