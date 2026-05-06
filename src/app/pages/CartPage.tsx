@@ -1,136 +1,316 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { motion, AnimatePresence } from 'motion/react';
 import {
-  ShoppingCart, Clock, Ticket, Calendar, MapPin,
-  CreditCard, Music2, AlertTriangle, ArrowRight, Trash2,
-} from "lucide-react";
-import { useData } from "../context/DataContext";
-import { useAuth } from "../context/AuthContext";
-import { PageTransition } from "../components/PageTransition";
+  ShoppingCart,
+  Clock,
+  Ticket,
+  Calendar,
+  MapPin,
+  CreditCard,
+  Music2,
+  AlertTriangle,
+  ArrowRight,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { useData, Ticket as TicketType, Concert } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
+import { PageTransition } from '../components/PageTransition';
+import { formatIDR } from '../utils/format';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '../components/ui/pagination';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: 'spring' as const,
+      stiffness: 100,
+      damping: 15,
+    },
+  },
+};
+
+const ITEMS_PER_PAGE = 6;
 
 function useCountdown(bookingTimestamp: string) {
   const deadline = new Date(bookingTimestamp).getTime() + 24 * 60 * 60 * 1000;
 
   const getRemaining = () => {
     const diff = deadline - Date.now();
-    if (diff <= 0) return { hours: 0, minutes: 0, seconds: 0, expired: true, total: 0 };
+    if (diff <= 0) {
+      return { hours: 0, minutes: 0, seconds: 0, expired: true, total: 0 };
+    }
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     const seconds = Math.floor((diff % (1000 * 60)) / 1000);
     return { hours, minutes, seconds, expired: false, total: diff };
   };
 
-  const [remaining, setRemaining] = useState(getRemaining);
+  const [remaining, setRemaining] = useState(() => getRemaining());
 
   useEffect(() => {
-    const interval = setInterval(() => setRemaining(getRemaining()), 1000);
+    const interval = setInterval(() => {
+      const diff = deadline - Date.now();
+      if (diff <= 0) {
+        setRemaining({ hours: 0, minutes: 0, seconds: 0, expired: true, total: 0 });
+      } else {
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        setRemaining({ hours, minutes, seconds, expired: false, total: diff });
+      }
+    }, 1000);
     return () => clearInterval(interval);
-  }, [bookingTimestamp]);
+  }, [deadline, bookingTimestamp]);
 
   return remaining;
 }
 
-function CartItem({ ticket, concert }: { ticket: any; concert: any }) {
+// Confirmation Dialog Component
+function CancelConfirmDialog({
+  isOpen,
+  onClose,
+  onConfirm,
+  concertTitle,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  concertTitle: string;
+}) {
+  if (!isOpen) {
+    return null;
+  }
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        className="fixed inset-0 z-[100]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      >
+        {/* Backdrop - fixed to cover entire viewport */}
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-md" onClick={onClose} />
+
+        {/* Modal Container */}
+        <div className="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            transition={{ type: 'spring', duration: 0.4 }}
+            className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl pointer-events-auto relative"
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-red-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-zinc-900">Cancel Booking</h3>
+            </div>
+
+            <p className="text-zinc-600 mb-6">
+              Are you sure you want to cancel your booking for{' '}
+              <span className="font-medium text-zinc-900">{concertTitle}</span>? This action cannot
+              be undone and your seats will be released.
+            </p>
+
+            <div className="flex gap-3">
+              <button
+                onClick={onClose}
+                className="flex-1 px-4 py-2.5 border border-zinc-300 rounded-full text-sm font-medium text-zinc-700 hover:bg-[#FAFAFA] transition-colors"
+              >
+                Keep Booking
+              </button>
+              <button
+                onClick={onConfirm}
+                className="flex-1 px-4 py-2.5 bg-red-600 rounded-full text-sm font-medium text-white hover:bg-red-700 transition-colors"
+              >
+                Cancel Booking
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+function CartItem({
+  ticket,
+  concert,
+  onCancelClick,
+}: {
+  ticket: TicketType;
+  concert: Concert;
+  onCancelClick: () => void;
+}) {
   const navigate = useNavigate();
   const countdown = useCountdown(ticket.bookingTimestamp);
-  const urgency = countdown.total > 0 && countdown.total < 2 * 60 * 60 * 1000; // Kurang dari 2 jam
+  const urgency = countdown.total > 0 && countdown.total < 2 * 60 * 60 * 1000;
 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.3 }}
-      className={`group relative rounded-[1.5rem] overflow-hidden transition-all duration-300 ${countdown.expired
-        ? "bg-rose-50/50 border border-rose-100 opacity-75 grayscale-[50%]"
-        : urgency
-          ? "bg-white/90 backdrop-blur-xl border border-amber-200 shadow-xl shadow-amber-500/10 hover:-translate-y-1"
-          : "bg-white/80 backdrop-blur-xl border border-white shadow-lg shadow-slate-200/40 hover:shadow-xl hover:shadow-slate-300/50 hover:-translate-y-1"
-        }`}
+      variants={itemVariants}
+      className={`group relative rounded-2xl overflow-hidden transition-all duration-300 ${
+        countdown.expired
+          ? 'bg-[#FAFAFA] border border-zinc-200 opacity-60'
+          : urgency
+            ? 'bg-white border border-zinc-200 shadow-sm hover:border-zinc-400'
+            : 'bg-white border border-zinc-200 hover:border-zinc-400'
+      }`}
     >
-      <div className="flex flex-col sm:flex-row pl-1.5">
-        {/* Gambar Thumbnail */}
-        <div className="w-full sm:w-36 h-36 flex-shrink-0 relative overflow-hidden bg-slate-100 m-3 rounded-xl">
+      <div className="flex flex-col sm:flex-row">
+        {/* Thumbnail */}
+        <div className="w-full sm:w-40 h-40 flex-shrink-0 relative overflow-hidden bg-zinc-100 m-4 rounded-xl">
           <img
             src={concert.image}
             alt={concert.title}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-80" />
         </div>
 
-        {/* Konten */}
-        <div className="flex-1 p-4 sm:p-5 sm:pl-2 flex flex-col justify-between">
-
-          <div className="flex items-start justify-between gap-3 mb-2">
+        {/* Content */}
+        <div className="flex-1 p-4 sm:p-6 sm:pl-2 flex flex-col justify-between">
+          <div className="flex items-start justify-between gap-3 mb-3">
             <div className="min-w-0">
-              <h3 className="text-slate-900 font-black text-lg truncate mb-0.5">{concert.title}</h3>
-              <p className="text-primary text-[10px] font-bold uppercase tracking-[0.15em] truncate">{concert.artist}</p>
+              <h3 className="text-zinc-900 font-medium text-lg truncate mb-1">{concert.title}</h3>
+              <p className="text-zinc-500 text-sm truncate">{concert.artist}</p>
             </div>
 
-            {/* Badge Kategori Kursi */}
-            <span className={`text-[8px] font-black px-2.5 py-1 rounded-md border uppercase tracking-widest flex-shrink-0 shadow-sm ${ticket.seatCategory === "VVIP" ? "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200" :
-              ticket.seatCategory === "VIP" ? "bg-primary/10 text-primary border-primary/20" :
-                "bg-slate-50 text-slate-600 border-slate-200"
-              }`}>
+            {/* Seat Category Badge */}
+            <span
+              className={`text-[10px] font-medium px-2.5 py-1.5 rounded-lg border ${
+                ticket.seatCategory === 'VVIP'
+                  ? 'bg-zinc-100 text-zinc-900 border-zinc-200'
+                  : ticket.seatCategory === 'VIP'
+                    ? 'bg-[#FAFAFA] text-zinc-700 border-zinc-200'
+                    : 'bg-[#FAFAFA] text-zinc-600 border-zinc-200'
+              }`}
+            >
               {ticket.seatCategory}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 font-bold mb-4">
-            <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-slate-400" />{concert.date}</span>
-            <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-slate-400" />{concert.city}</span>
-            <span className="flex items-center gap-1.5"><Ticket className="w-3.5 h-3.5 text-slate-400" />{ticket.quantity} Ticket{ticket.quantity > 1 ? "s" : ""}</span>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-zinc-600 mb-5">
+            <span className="flex items-center gap-1.5">
+              <Calendar className="w-4 h-4 text-zinc-400" />
+              {concert.date}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-zinc-400" />
+              {concert.city}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Ticket className="w-4 h-4 text-zinc-400" />
+              {ticket.quantity} Ticket{ticket.quantity > 1 ? 's' : ''}
+            </span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mt-auto">
             {/* Countdown Badge */}
             {countdown.expired ? (
-              <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-rose-500 font-black">
-                <AlertTriangle className="w-3.5 h-3.5" /> Booking expired
+              <span className="flex items-center gap-1.5 text-sm text-zinc-400 font-medium">
+                <Trash2 className="w-4 h-4" /> Booking expired
               </span>
             ) : (
               <div>
-                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Time Remaining</p>
-                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black tabular-nums shadow-sm border ${urgency ? "bg-amber-50 text-amber-600 border-amber-200" : "bg-white text-slate-700 border-slate-200"
-                  }`}>
-                  <Clock className="w-3.5 h-3.5" />
-                  {String(countdown.hours).padStart(2, "0")}:{String(countdown.minutes).padStart(2, "0")}:{String(countdown.seconds).padStart(2, "0")}
+                <p className="text-[10px] font-medium text-zinc-400 mb-1.5 uppercase tracking-wider">
+                  Time Remaining
+                </p>
+                <div
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium tabular-nums border ${
+                    urgency
+                      ? 'bg-white text-red-600 border-red-200'
+                      : 'bg-white text-zinc-700 border-zinc-200'
+                  }`}
+                >
+                  <Clock className="w-4 h-4" />
+                  {String(countdown.hours).padStart(2, '0')}:
+                  {String(countdown.minutes).padStart(2, '0')}:
+                  {String(countdown.seconds).padStart(2, '0')}
                 </div>
               </div>
             )}
 
             {/* Price & Action */}
-            <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
               <div className="text-left sm:text-right">
-                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Total Amount</p>
-                <p className="text-slate-900 font-black text-2xl tracking-tighter leading-none">${ticket.totalPrice.toFixed(2)}</p>
+                <p className="text-[10px] font-medium text-zinc-400 mb-0.5 uppercase tracking-wider">
+                  Total
+                </p>
+                <p className="text-zinc-900 font-light text-2xl tracking-tight">
+                  {formatIDR(ticket.totalPrice)}
+                </p>
               </div>
               {!countdown.expired && (
-                <button
-                  onClick={() => navigate(`/payment/${ticket.id}`)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg shadow-slate-900/20 hover:bg-slate-800 transition-all active:scale-95 group/btn"
-                >
-                  <CreditCard className="w-4 h-4 text-slate-400 group-hover/btn:text-white transition-colors" /> Pay Now
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={onCancelClick}
+                    className="flex items-center justify-center w-10 h-10 rounded-xl border border-zinc-300 text-zinc-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all"
+                    title="Cancel booking"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => navigate(`/payment/${ticket.id}`)}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800 transition-all"
+                  >
+                    <CreditCard className="w-4 h-4" /> Pay
+                  </button>
+                </div>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Strip Bawah - Informasi Order */}
-      <div className={`px-6 py-2.5 text-[9px] font-black uppercase tracking-[0.2em] flex items-center justify-between border-t border-dashed ${countdown.expired ? "bg-rose-100/30 border-rose-200 text-rose-500" :
-        urgency ? "bg-amber-50/50 border-amber-200 text-amber-600" :
-          "bg-slate-50/50 border-slate-200 text-slate-400"
-        }`}>
-        <span>ORDER #{ticket.id.toUpperCase()}</span>
+      {/* Bottom Strip - Order Info */}
+      <div
+        className={`px-5 py-2.5 text-[10px] font-medium flex items-center justify-between border-t ${
+          countdown.expired
+            ? 'bg-zinc-100 border-zinc-200 text-zinc-400'
+            : urgency
+              ? 'bg-red-50 border-red-100 text-red-600'
+              : 'bg-[#FAFAFA] border-zinc-100 text-zinc-400'
+        }`}
+      >
+        <span className="uppercase tracking-widest">Order #{ticket.id.toUpperCase()}</span>
         <span className="flex items-center gap-1.5">
-          {countdown.expired ? <><Trash2 className="w-3 h-3" /> Expired</> :
-            urgency ? <><AlertTriangle className="w-3 h-3" /> Expiring soon</> :
-              "Pending Payment"}
+          {countdown.expired ? (
+            <>
+              <Trash2 className="w-3 h-3" /> Expired
+            </>
+          ) : urgency ? (
+            <>
+              <AlertTriangle className="w-3 h-3" /> Expiring soon
+            </>
+          ) : (
+            'Pending Payment'
+          )}
         </span>
       </div>
     </motion.div>
@@ -138,103 +318,243 @@ function CartItem({ ticket, concert }: { ticket: any; concert: any }) {
 }
 
 export function CartPage() {
-  const { getPendingTickets, getConcert } = useData();
+  const { getPendingTickets, getConcert, cancelBooking } = useData();
   const { currentUser } = useAuth();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [ticketToCancel, setTicketToCancel] = useState<{ id: string; title: string } | null>(null);
 
   const pendingTickets = currentUser ? getPendingTickets(currentUser.id) : [];
   const cartItems = pendingTickets
-    .map((t) => ({ ticket: t, concert: getConcert(t.concertId) }))
-    .filter((x) => x.concert !== undefined);
+    .map(t => ({ ticket: t, concert: getConcert(t.concertId) }))
+    .filter(x => x.concert !== undefined);
 
   const total = cartItems.reduce((sum, { ticket }) => sum + ticket.totalPrice, 0);
 
+  // Pagination logic
+  const totalPages = Math.ceil(cartItems.length / ITEMS_PER_PAGE);
+  const paginatedItems = cartItems.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  // Generate page numbers for pagination
+  const getPageNumbers = () => {
+    const pages: (number | string)[] = [];
+
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      if (currentPage <= 3) {
+        pages.push(1, 2, 3, 4, '...', totalPages);
+      } else if (currentPage >= totalPages - 2) {
+        pages.push(1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+      } else {
+        pages.push(1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages);
+      }
+    }
+
+    return pages;
+  };
+
+  const handleCancel = async () => {
+    if (!ticketToCancel) {
+      return;
+    }
+
+    const result = await cancelBooking(ticketToCancel.id);
+    if (!result.success) {
+      console.error(result.message || 'Failed to cancel booking');
+    }
+    setTicketToCancel(null);
+  };
+
   return (
-    <PageTransition className="relative min-h-screen bg-slate-50 selection:bg-primary/20 overflow-x-hidden flex flex-col">
-
-      {/* BACKGROUND AURA */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-primary/5 blur-[140px] rounded-full mix-blend-multiply opacity-50" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] bg-fuchsia-500/5 blur-[140px] rounded-full mix-blend-multiply opacity-50" />
-      </div>
-
-      <div className="relative z-10 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 flex-grow">
-
+    <PageTransition className="relative min-h-screen bg-[#FAFAFA] selection:bg-zinc-900 selection:text-white overflow-x-hidden">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8">
+        <motion.header
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12"
+        >
           <div>
-            <div className="flex items-center gap-3 mb-1.5">
-              <h1 className="text-slate-900 font-black text-3xl md:text-4xl tracking-tight">Your Cart</h1>
+            <h1 className="text-zinc-900 text-4xl md:text-5xl font-medium tracking-tight mb-2">
+              Your Cart
               {cartItems.length > 0 && (
-                <span className="text-[10px] font-black bg-slate-900 text-white px-2.5 py-1 rounded-md shadow-sm">
-                  {cartItems.length}
+                <span className="ml-3 text-lg font-medium text-zinc-400 align-top">
+                  ({cartItems.length})
                 </span>
               )}
-            </div>
-            <p className="text-slate-500 text-sm font-medium">Complete payment within 24 hours to secure tickets</p>
+            </h1>
+            <p className="text-zinc-500 text-base font-normal">
+              Complete payment within 24 hours to secure your tickets
+            </p>
           </div>
           <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/80 backdrop-blur-xl border border-white text-slate-700 hover:bg-slate-900 hover:text-white hover:border-slate-900 text-sm font-bold transition-all shadow-sm group"
+            to="/explore"
+            className="inline-flex items-center gap-2 px-5 py-2.5 border border-zinc-300 rounded-full text-zinc-700 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 text-sm font-medium transition-all duration-300 group"
           >
-            <Music2 className="w-4 h-4" /> Browse More
+            <Music2 className="w-4 h-4" />
+            Browse More
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
-        </div>
+        </motion.header>
 
         <div className="flex-1">
           {cartItems.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-28 bg-white/80 backdrop-blur-xl rounded-[2rem] border border-white shadow-xl shadow-slate-200/30"
-            >
-              <div className="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-slate-100 shadow-inner">
-                <ShoppingCart className="w-8 h-8 text-slate-300" />
-              </div>
-              <h2 className="text-slate-900 font-black text-2xl mb-2">Your cart is empty</h2>
-              <p className="text-slate-500 text-sm font-medium mb-8">Browse concerts and book tickets to get started.</p>
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-white bg-slate-900 text-sm font-black shadow-lg shadow-slate-900/20 hover:bg-slate-800 transition-all active:scale-95 group"
-              >
-                Discover Concerts
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </motion.div>
+            <EmptyState />
           ) : (
-            <div className="space-y-5">
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              variants={containerVariants}
+              className="space-y-5"
+            >
+              {/* Results Count */}
+              <div className="text-sm text-zinc-500">
+                Showing {paginatedItems.length} of {cartItems.length} items
+              </div>
+
               <AnimatePresence>
-                {cartItems.map(({ ticket, concert }) => (
-                  <CartItem key={ticket.id} ticket={ticket} concert={concert} />
-                ))}
+                {paginatedItems.map(
+                  ({ ticket, concert }) =>
+                    concert && (
+                      <CartItem
+                        key={ticket.id}
+                        ticket={ticket}
+                        concert={concert}
+                        onCancelClick={() =>
+                          setTicketToCancel({ id: ticket.id, title: concert.title })
+                        }
+                      />
+                    )
+                )}
               </AnimatePresence>
+
+              {/* PAGINATION */}
+              {totalPages > 1 && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                  className="pt-6 flex justify-center"
+                >
+                  <Pagination>
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                          className={
+                            currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'
+                          }
+                        />
+                      </PaginationItem>
+
+                      {getPageNumbers().map((page, index) => (
+                        <PaginationItem key={index}>
+                          {page === '...' ? (
+                            <PaginationEllipsis />
+                          ) : (
+                            <PaginationLink
+                              onClick={() => setCurrentPage(page as number)}
+                              isActive={currentPage === page}
+                              className="cursor-pointer"
+                            >
+                              {page}
+                            </PaginationLink>
+                          )}
+                        </PaginationItem>
+                      ))}
+
+                      <PaginationItem>
+                        <PaginationNext
+                          onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                          className={
+                            currentPage === totalPages
+                              ? 'pointer-events-none opacity-50'
+                              : 'cursor-pointer'
+                          }
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </motion.div>
+              )}
 
               {/* Total Section */}
               <motion.div
-                initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                className="bg-slate-900 rounded-[1.5rem] shadow-xl shadow-slate-900/10 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden"
+                variants={itemVariants}
+                className="bg-zinc-900 rounded-2xl p-8 flex flex-col sm:flex-row items-center justify-between gap-6 mt-8"
               >
-                {/* Latar Belakang untuk Kotak Total */}
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-fuchsia-500/10 pointer-events-none" />
-                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 mix-blend-overlay pointer-events-none" />
-
-                <div className="relative z-10 text-center sm:text-left">
-                  <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1">Total Amount Due</p>
-                  <p className="text-4xl sm:text-5xl font-black text-white tracking-tighter leading-none">${total.toFixed(2)}</p>
+                <div className="text-center sm:text-left">
+                  <p className="text-xs text-zinc-400 font-medium mb-1 uppercase tracking-widest">
+                    Total Amount Due
+                  </p>
+                  <p className="text-4xl sm:text-5xl font-light text-white tracking-tight">
+                    {formatIDR(total)}
+                  </p>
                 </div>
 
-                <div className="relative z-10 w-full sm:w-auto text-center sm:text-right">
-                  <p className="text-xs text-slate-400 font-medium mb-3">{cartItems.length} item{cartItems.length !== 1 ? "s" : ""} pending</p>
+                <div className="text-center sm:text-right">
+                  <p className="text-xs text-zinc-400 mb-3">
+                    {cartItems.length} item{cartItems.length !== 1 ? 's' : ''} pending payment
+                  </p>
                   <Link
                     to="/my-tickets"
-                    className="inline-flex items-center justify-center sm:justify-end gap-1.5 text-sm text-white font-bold hover:text-primary transition-colors w-full sm:w-auto group"
+                    className="inline-flex items-center justify-center sm:justify-end gap-1.5 text-sm text-zinc-300 hover:text-white transition-colors"
                   >
-                    View paid tickets <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    View paid tickets <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               </motion.div>
-            </div>
+            </motion.div>
           )}
         </div>
       </div>
+
+      {/* Cancel Confirmation Modal - Rendered at root level for full viewport coverage */}
+      <CancelConfirmDialog
+        isOpen={!!ticketToCancel}
+        onClose={() => setTicketToCancel(null)}
+        onConfirm={handleCancel}
+        concertTitle={ticketToCancel?.title || ''}
+      />
     </PageTransition>
+  );
+}
+
+function EmptyState() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
+      className="flex flex-col items-center justify-center py-20 px-6"
+    >
+      {/* Clean geometric illustration */}
+      <div className="relative mb-8">
+        <div className="w-24 h-24 border-2 border-zinc-200 rotate-45 flex items-center justify-center rounded-lg">
+          <div className="w-16 h-16 border border-zinc-300 rotate-0 rounded-md" />
+        </div>
+        <ShoppingCart className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 text-zinc-400" />
+      </div>
+
+      <h2 className="text-zinc-900 text-2xl font-light tracking-tight mb-2">Your cart is empty</h2>
+      <p className="text-zinc-500 text-sm font-normal mb-8 max-w-sm text-center">
+        Browse concerts and book tickets to get started on your live music journey.
+      </p>
+
+      <Link
+        to="/explore"
+        className="inline-flex items-center gap-3 px-6 py-3 bg-zinc-900 text-white text-sm font-medium rounded-full hover:bg-zinc-700 transition-colors duration-300 group"
+      >
+        <Music2 className="w-4 h-4" />
+        Discover Concerts
+        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+      </Link>
+    </motion.div>
   );
 }
