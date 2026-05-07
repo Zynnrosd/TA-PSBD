@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 
 export function AboutSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-
+// AKU GANTENG
   // Scroll-triggered rotation
   const { scrollYProgress } = useScroll({
     target: containerRef,
