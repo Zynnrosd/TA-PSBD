@@ -37,7 +37,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // LOGIKA PENGECEKAN ADMIN
   const isAdmin = currentUser?.role === 'admin';
 
   const fetchProfile = async (userId: string) => {

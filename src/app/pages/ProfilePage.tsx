@@ -47,20 +47,17 @@ export function ProfilePage() {
   const { currentUser, isAdmin, updatePassword } = useAuth();
   const { getUserTickets } = useData();
 
-  // State for edit mode
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(currentUser?.name || '');
   const [avatarBase64, setAvatarBase64] = useState(currentUser?.avatar_url || '');
   const [isLoading, setIsLoading] = useState(false);
 
-  // Password state
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState('');
 
-  // Get user stats
   const tickets = currentUser ? getUserTickets(currentUser.id) : [];
   const totalSpent = tickets.reduce((sum, t) => sum + t.totalPrice, 0);
   const memberSince = currentUser?.created_at
@@ -94,7 +91,7 @@ export function ProfilePage() {
 
     setIsLoading(true);
     try {
-      // 1. Update nama terlebih dahulu (pasti ada kolomnya)
+
       const { error: nameError } = await supabase
         .from('profiles')
         .update({ name: name })
