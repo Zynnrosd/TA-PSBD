@@ -100,19 +100,25 @@ export function CTAFooterSection() {
               {/* Social Links */}
               <div className="flex items-center gap-4">
                 <a
-                  href="#"
+                  href="https://x.com/concerthub123"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 rounded-full border border-neutral-700 flex items-center justify-center text-neutral-400 hover:text-white hover:border-white transition-colors"
                 >
                   <Twitter className="w-4 h-4" />
                 </a>
                 <a
-                  href="#"
+                  href="https://www.instagram.com/conc3rt_hub?igsh=b3RwMGNxODZ1NXd6&utm_source=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 rounded-full border border-neutral-700 flex items-center justify-center text-neutral-400 hover:text-white hover:border-white transition-colors"
                 >
                   <Instagram className="w-4 h-4" />
                 </a>
                 <a
-                  href="#"
+                  href="https://id.linkedin.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 rounded-full border border-neutral-700 flex items-center justify-center text-neutral-400 hover:text-white hover:border-white transition-colors"
                 >
                   <Linkedin className="w-4 h-4" />
