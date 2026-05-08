@@ -65,9 +65,9 @@ export function ProfilePage() {
   const totalSpent = tickets.reduce((sum, t) => sum + t.totalPrice, 0);
   const memberSince = currentUser?.created_at
     ? new Date(currentUser.created_at).toLocaleDateString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
+      month: 'short',
+      year: 'numeric',
+    })
     : 'N/A';
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -128,12 +128,12 @@ export function ProfilePage() {
   const handleUpdatePassword = async () => {
     setPasswordError('');
     setPasswordSuccess('');
-    
+
     if (newPassword !== confirmPassword) {
       setPasswordError('Passwords do not match');
       return;
     }
-    
+
     if (newPassword.length < 6) {
       setPasswordError('Password must be at least 6 characters long');
       return;
@@ -292,7 +292,7 @@ export function ProfilePage() {
                   </div>
                 )}
               </div>
-              
+
               {isChangingPassword && (
                 <div className="mt-6 pt-6 border-t border-zinc-100 max-w-md">
                   <h3 className="text-sm font-semibold text-zinc-900 mb-4">Change Password</h3>
@@ -321,7 +321,7 @@ export function ProfilePage() {
                         placeholder="Repeat new password"
                       />
                     </div>
-                    
+
                     {passwordError && (
                       <p className="text-sm text-red-500 font-medium">{passwordError}</p>
                     )}
