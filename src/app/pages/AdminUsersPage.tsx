@@ -190,9 +190,17 @@ export function AdminUsersPage() {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-700 font-semibold text-sm">
-                          {user.name.charAt(0).toUpperCase()}
-                        </div>
+                        {user.avatar_url ? (
+                          <img
+                            src={user.avatar_url}
+                            alt={user.name}
+                            className="w-10 h-10 rounded-full object-cover border border-neutral-200"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-700 font-semibold text-sm">
+                            {user.name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
                         <div>
                           <p className="text-sm font-medium text-neutral-900">{user.name}</p>
                           <p className="text-xs text-neutral-500 flex items-center gap-1">

@@ -162,9 +162,17 @@ export function Navbar() {
                   onClick={() => setDropdownOpen(v => !v)}
                   className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-all duration-200"
                 >
-                  <div className="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium">
-                    {currentUser?.name.charAt(0).toUpperCase()}
-                  </div>
+                  {currentUser?.avatar_url ? (
+                    <img
+                      src={currentUser.avatar_url}
+                      alt={currentUser.name}
+                      className="w-8 h-8 rounded-full object-cover border border-gray-200"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium">
+                      {currentUser?.name?.charAt(0).toUpperCase()}
+                    </div>
+                  )}
                   <motion.div
                     animate={{ rotate: dropdownOpen ? 180 : 0 }}
                     transition={{ duration: 0.2 }}
@@ -311,9 +319,17 @@ export function Navbar() {
                     onClick={() => setDropdownOpen(v => !v)}
                     className="flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-white/50 transition-colors"
                   >
-                    <div className="w-7 h-7 rounded-full bg-neutral-900 text-white flex items-center justify-center text-xs font-medium">
-                      {currentUser?.name.charAt(0).toUpperCase()}
-                    </div>
+                    {currentUser?.avatar_url ? (
+                      <img
+                        src={currentUser.avatar_url}
+                        alt={currentUser.name}
+                        className="w-7 h-7 rounded-full object-cover border border-gray-200"
+                      />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full bg-neutral-900 text-white flex items-center justify-center text-xs font-medium">
+                        {currentUser?.name?.charAt(0).toUpperCase()}
+                      </div>
+                    )}
                   </button>
 
                   <AnimatePresence>
@@ -527,9 +543,17 @@ function MobileNavbar({
               <div className="flex items-center justify-between p-6 border-b border-gray-100">
                 <div className="flex items-center gap-3">
                   {isLoggedIn ? (
-                    <div className="w-10 h-10 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium">
-                      {currentUser?.name.charAt(0).toUpperCase()}
-                    </div>
+                    currentUser?.avatar_url ? (
+                      <img
+                        src={currentUser.avatar_url}
+                        alt={currentUser.name}
+                        className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium">
+                        {currentUser?.name?.charAt(0).toUpperCase()}
+                      </div>
+                    )
                   ) : (
                     <img
                       src="/android-chrome-512x512.png"

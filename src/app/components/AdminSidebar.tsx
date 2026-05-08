@@ -64,9 +64,17 @@ export function AdminSidebar() {
       {/* User Section */}
       <div className="p-4 border-t border-[#E5E5E5]">
         <div className="flex items-center gap-3 px-2 mb-4">
-          <div className="w-10 h-10 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-700 font-semibold text-sm">
-            {currentUser?.name?.charAt(0).toUpperCase() || "A"}
-          </div>
+          {currentUser?.avatar_url ? (
+            <img
+              src={currentUser.avatar_url}
+              alt={currentUser.name || "Administrator"}
+              className="w-10 h-10 rounded-full object-cover border border-gray-200"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-700 font-semibold text-sm">
+              {currentUser?.name?.charAt(0).toUpperCase() || "A"}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-gray-900 truncate">
               {currentUser?.name || "Administrator"}

@@ -39,6 +39,7 @@ export interface User {
   name: string;
   email: string;
   role: 'user' | 'admin';
+  avatar_url?: string;
   createdAt: string;
 }
 
@@ -78,6 +79,7 @@ interface SupabaseUser {
   name: string;
   email: string;
   role: 'user' | 'admin';
+  avatar_url: string | null;
   created_at: string | null;
 }
 
@@ -223,6 +225,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         name: u.name,
         email: u.email,
         role: u.role,
+        avatar_url: u.avatar_url || undefined,
         createdAt: u.created_at || '',
       }));
       setUsers(formattedUsers);
